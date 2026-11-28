@@ -8,10 +8,9 @@
 
 Arx is a 360-degree deterministic software quality, security, and production-readiness harness (`@arx/*`, CLI `arx`).
 
-- **Active Phase:** Wave 2 (`v0.2.0-alpha`) — Local MCP Server + Browser/Design/UX/Perf/SEO Collectors.
-- **Completed:** Phase 0 + Wave 1 (`@arx/contracts`, `@arx/core`, `@arx/collectors-core`, `@arx/adapters`, `@arx/cli`, fixtures, Self-Dogfooding).
-- **In Scope (Wave 2):** `@arx/mcp` (`arx mcp`), `@arx/collectors-browser` (`DESIGN`, `UX_A11Y`, `PERF`, `SEO`), web fixtures, OSS polish.
-- **Strictly Out of Scope (Wave 3+):** `@arx/collectors-pro`, Polar.sh licensing, PDF certificates, `apps/studio`, Tauri/Cloud, Python/Go/Flutter collectors.
+- **Active Phase:** Wave 3 -> Wave 4 (`v0.3.0` / `v0.4.0-alpha`) — Pro Security/Telemetry Collectors, GitHub Action, Production Certificate, and Arx Studio Local (`arx ui`).
+- **Completed:** Phase 0 + Wave 1 (`v0.1.0-alpha`) + Wave 2 (`v0.2.0-alpha`: `@arx/mcp` + `@arx/collectors-browser`).
+- **Strictly Out of Scope (Wave 5 Cloud):** Hosted multi-tenant Arx Cloud sandboxes, billing webhooks, external LLM routing.
 
 ## 2. Immutable Naming Contract
 
@@ -31,18 +30,21 @@ Arx is a 360-degree deterministic software quality, security, and production-rea
 - `packages/contracts/` — Shared Zod schemas, domain types, `CollectorPlugin`, `defineArxConfig()`.
 - `packages/core/` — Scoring & Hard Gate engine, bounded repair tracker, SHA-256 manifest upgrader, tiered orchestrator.
 - `packages/collectors-core/` — T1/T2 collectors (`CODE`, `ARCH`, `TEST`, `SEC`-Free, basic `OPS`).
-- `packages/collectors-browser/` — Wave 2 optional collectors (`DESIGN`, `UX_A11Y`, `PERF`, `SEO`).
+- `packages/collectors-browser/` — Optional Wave 2 collectors (`DESIGN`, `UX_A11Y`, `PERF`, `SEO`).
+- `packages/collectors-pro/` — Wave 3 deep security, license/migration ops, and telemetry collectors (`SEC-04/05/07/10`, `OPS-05/06`, `TEL-01..03`).
 - `packages/adapters/` — Stack/agent detection and idempotent template generators (`AGENTS.md`, Claude, Cursor, Codex, CI).
 - `packages/mcp/` — Local stdio MCP server (`arx_run_gate`, `arx_get_memory`, `arx_record_decision`, `arx_scorecard_summary`).
-- `packages/cli/` — Thin `arx` CLI (`init`, `check`, `audit`, `fix`, `report`, `doctor`, `update`, `mcp`) with exit codes `0|1|2|3`.
+- `packages/github-action/` — GitHub PR quality gate, Traffic Light PR comment, and Verified by Arx badge.
+- `packages/cli/` — Thin `arx` CLI (`init`, `check`, `audit`, `fix`, `report`, `doctor`, `update`, `mcp`, `ui`).
+- `apps/studio/` — Wave 4 Arx Studio Local zero-jargon Traffic Light cockpit (`arx ui`).
 - `docs/` — Living project memory (`PROJECT.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `STATUS.md`).
 
 ## 4. Module Boundaries (Enforced)
 
 - `contracts` has **zero** internal `@arx/*` dependencies.
-- `core`, `collectors-core`, `collectors-browser`, and `adapters` may depend only on `@arx/contracts`.
-- `mcp` composes `@arx/contracts`, `@arx/core`, `@arx/collectors-core`, and `@arx/adapters` (never `@arx/cli`).
-- `cli` is a thin presentation/composition shell importing workspace packages cleanly with zero circular dependencies.
+- `core`, `collectors-core`, `collectors-browser`, `collectors-pro`, and `adapters` may depend only on `@arx/contracts`.
+- `mcp` and `github-action` compose lower workspace packages cleanly (never `@arx/cli`).
+- `cli` is a thin presentation/composition shell importing workspace packages with zero circular dependencies.
 
 ## 5. Mandatory Verification Gate
 

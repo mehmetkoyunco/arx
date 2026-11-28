@@ -7,8 +7,10 @@
       "@arx/core": ["./packages/core/src/index.ts"],
       "@arx/collectors-core": ["./packages/collectors-core/src/index.ts"],
       "@arx/collectors-browser": ["./packages/collectors-browser/src/index.ts"],
+      "@arx/collectors-pro": ["./packages/collectors-pro/src/index.ts"],
       "@arx/adapters": ["./packages/adapters/src/index.ts"],
       "@arx/mcp": ["./packages/mcp/src/index.ts"],
+      "@arx/github-action": ["./packages/github-action/src/index.ts"],
       "@arx/cli": ["./packages/cli/src/index.ts"]
     }
   },

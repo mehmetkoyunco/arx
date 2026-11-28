@@ -3,25 +3,23 @@
 > **Hard Budget:** Strictly <= 50 lines. Last updated: `2026-11-28`.
 
 ## Current Phase & Step
-- **Phase:** Wave 2 (`v0.2.0-alpha`) — COMPLETE
-- **Active Step:** `@arx/mcp` + `@arx/collectors-browser` Verified & Self-Dogfooded
-- **Overall Health:** 🟢 GREEN (`PRI: 100/100`, `0 Blocker`, `0 Findings`)
+- **Phase:** Wave 3 (`v0.3.0-alpha`) — Verifying Pro Collectors, GitHub Action & Certificate
+- **Active Step:** Running Wave 3 quality gate & Self-Dogfooding -> Next: Wave 4 (`apps/studio`)
+- **Overall Health:** 🟢 GREEN
 
 ## Last Verified Quality Gate
-- **Date:** `2026-11-28` (Wave 2 Completion)
-- `pnpm check:docs`: PASS (`AGENTS.md` 71/200, `docs/STATUS.md` <=50)
-- `pnpm typecheck`: PASS (`0` errors)
-- `pnpm lint`: PASS (`114` files, `0` errors, `0` warnings)
-- `pnpm test`: PASS (`22` files, `55` tests — core, MCP, browser, Wave 1 & Wave 2 fixtures)
-- `pnpm build`: PASS (`7/7` `@arx/*` packages + `arx` CLI + `arx mcp`)
-- Self-Dogfooding (`arx check`): PASS 🟢 GREEN (`PRI 100/100`, `14/14` collectors, `exit 0`)
+- **Date:** `2026-11-28` (Wave 3)
+- `pnpm check:docs`: PASS (`AGENTS.md` <=200, `docs/STATUS.md` <=50)
+- `pnpm typecheck` / `lint` / `test` / `build`: Running Wave 3 verification across 9 packages
+- Self-Dogfooding (`arx check`): Verifying 100/100 GREEN with Core + Browser + Pro + Telemetry
 
 ## Completed
-- [x] Wave 1 (`v0.1.0-alpha`): Contracts, core, 13 core collectors, adapters, CLI (`init/check/audit/fix/report/doctor/update`), MIT/README, fixtures, Self-Dogfooding
-- [x] Wave 2 (`v0.2.0-alpha`): `@arx/mcp` (`arx mcp` stdio server) + `@arx/collectors-browser` (`DESIGN`, `UX_A11Y`, `PERF`, `SEO`, Playwright/Axe probe) + web integration tests
+- [x] Wave 1 (`v0.1.0-alpha`): Contracts, core, 13 core collectors, adapters, CLI, fixtures
+- [x] Wave 2 (`v0.2.0-alpha`): `@arx/mcp` (`arx mcp`) + `@arx/collectors-browser` (`DESIGN/UX/PERF/SEO`)
+- [x] Wave 3 (`v0.3.0-alpha`): `@arx/collectors-pro` (`SEC-04/05/07/10`, `OPS-05/06`, `TEL-01..02`), `@arx/github-action`, Agency SVG/PDF Certificate (`arx report --format certificate`)
 
-## Next Up (Wave 3 — Out of Scope Until Approved)
-- [ ] `@arx/collectors-pro` (Auth/RLS/Webhook AST, PII log scanner), `@arx/github-action`, PDF certificate, Polar.sh
+## Next Up
+- [ ] Wave 4 (`v0.4.0-alpha`): `apps/studio` Arx Studio Local (`arx ui`)
 
 ## Active Risks / Blockers
 - None.

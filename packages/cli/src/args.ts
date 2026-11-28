@@ -22,7 +22,7 @@ export type CliCommand =
   | "help"
   | "version";
 
-export type ReportFormat = "md" | "json" | "html";
+export type ReportFormat = "md" | "json" | "html" | "certificate";
 
 export interface ParsedCliArgs {
   readonly command: CliCommand;
@@ -231,7 +231,7 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
         const res = readNextValue(argv, i, "--format");
         format = parseEnum(
           res.value.toLowerCase(),
-          ["md", "json", "html"] as const,
+          ["md", "json", "html", "certificate"] as const,
           "--format",
         );
         i = res.nextIndex;

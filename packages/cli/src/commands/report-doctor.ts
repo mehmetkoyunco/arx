@@ -9,6 +9,7 @@ import {
   readLatestScorecard,
 } from "@arx/core";
 import type { ParsedCliArgs } from "../args.js";
+import { renderCertificateHtml } from "../certificate.js";
 import { renderHtmlReport, renderMarkdownReport } from "../formatters.js";
 import type { CliIo } from "../types.js";
 
@@ -31,6 +32,8 @@ export async function runReportCommand(
     output = `${JSON.stringify(scorecard, null, 2)}\n`;
   } else if (format === "html") {
     output = renderHtmlReport(scorecard);
+  } else if (format === "certificate") {
+    output = renderCertificateHtml(scorecard);
   } else {
     output = renderMarkdownReport(scorecard);
   }

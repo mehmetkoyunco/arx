@@ -203,6 +203,9 @@ importers:
       '@arx/collectors-core':
         specifier: workspace:*
         version: link:../collectors-core
+      '@arx/collectors-pro':
+        specifier: workspace:*
+        version: link:../collectors-pro
       '@arx/contracts':
         specifier: workspace:*
         version: link:../contracts
@@ -234,6 +237,15 @@ importers:
         specifier: ^5.9.0
         version: 5.9.3
 
+  packages/collectors-pro:
+    dependencies:
+      '@arx/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+
   packages/contracts:
     dependencies:
       zod:
@@ -245,6 +257,27 @@ importers:
       '@arx/contracts':
         specifier: workspace:*
         version: link:../contracts
+
+  packages/github-action:
+    dependencies:
+      '@arx/adapters':
+        specifier: workspace:*
+        version: link:../adapters
+      '@arx/collectors-browser':
+        specifier: workspace:*
+        version: link:../collectors-browser
+      '@arx/collectors-core':
+        specifier: workspace:*
+        version: link:../collectors-core
+      '@arx/collectors-pro':
+        specifier: workspace:*
+        version: link:../collectors-pro
+      '@arx/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@arx/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/mcp:
     dependencies:

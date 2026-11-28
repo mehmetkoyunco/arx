@@ -30,6 +30,7 @@
     "@arx/adapters": "workspace:*",
     "@arx/collectors-browser": "workspace:*",
     "@arx/collectors-core": "workspace:*",
+    "@arx/collectors-pro": "workspace:*",
     "@arx/contracts": "workspace:*",
     "@arx/core": "workspace:*",
     "@arx/mcp": "workspace:*"

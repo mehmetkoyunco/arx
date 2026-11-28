@@ -1,0 +1,38 @@
+name: Arx 360 Quality & Security Gate
+description: Deterministic 10-pillar Production Readiness Gate, Blocker Hard Gate, and Traffic Light PR report.
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  tier:
+    description: Verification tier to execute (T1, T2, or T3)
+    required: false
+    default: T2
+  profile:
+    description: Optional project profile override (saas-web, landing, backend-api, mobile, cli)
+    required: false
+  mode:
+    description: Optional maturity mode override (prototype, production, strict)
+    required: false
+  comment-pr:
+    description: Post or update a Traffic Light PR comment
+    required: false
+    default: "true"
+  github-token:
+    description: GitHub token used to upsert PR comments
+    required: false
+
+outputs:
+  status:
+    description: Traffic Light status (green, yellow, red)
+  pri-score:
+    description: Overall Production Readiness Index (0-100)
+  blocked:
+    description: Whether any Blocker Hard Gate triggered (true/false)
+  exit-code:
+    description: Deterministic Arx exit code (0, 1, 2, or 3)
+
+runs:
+  using: node20
+  main: dist/index.js

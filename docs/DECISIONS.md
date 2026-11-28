@@ -92,5 +92,20 @@ All significant architectural, tooling, schema, and trade-off decisions are reco
   - `< 20ms` MCP server startup with zero third-party CVE exposure and full cross-platform stdio reliability.
   - Core `arx init`/`check` remains fast and lightweight while full browser auditing activates seamlessly when `appUrl` and Playwright are available.
 
+---
+
+## ADR-007: Deterministic Wave 3 Pro AST Security, Zero-Bloat GitHub Action & Pure-SVG Production Certificate
+
+- **Date:** 2026-11-28
+- **Status:** Accepted
+- **Context:** Wave 3 adds high-impact Vibe-Code security analysis (`SEC-04` Auth/RBAC, `SEC-05` SQL RLS, `SEC-07` Webhook signature verification, `SEC-10` PII logging), operational safety (`OPS-05` license compliance, `OPS-06` destructive SQL migrations), `TELEMETRY` trend analysis, `@arx/github-action`, and client-ready Production Quality & Security Certificates.
+- **Decision:**
+  - Implement `@arx/collectors-pro` purely on `@arx/contracts` + `typescript` AST + SQL/package.json inspection with zero external network calls or CVE-heavy dependencies.
+  - Implement `@arx/github-action` with Node 20 built-in `fetch` for idempotent GitHub PR comment upserts (`<!-- ARX:PR-COMMENT -->`), Traffic Light tables, and Shields.io Verified badges.
+  - Render Production Certificates (`arx report --format certificate`) as self-contained, print-to-PDF-ready HTML with deterministic pure-SVG 10-pillar health radar charts and SHA-256 scorecard integrity digests.
+- **Consequences:**
+  - Zero external runtime bloat, offline-deterministic security gating, and instant print/PDF agency certificates across all platforms.
+
+
 
 

@@ -24,8 +24,10 @@ flowchart TD
 | `@arx/core` | [packages/core](../packages/core) | Capped-penalty scoring & Hard Gate engine, priority repair queue, bounded repair tracker, SHA-256 manifest upgrader, tiered orchestrator, `.arx/` state persistence. | `@arx/contracts` |
 | `@arx/collectors-core` | [packages/collectors-core](../packages/collectors-core) | Deterministic T1/T2 collectors for `CODE`, `ARCH`, `TEST`, `SEC`-Free, and basic `OPS`. | `@arx/contracts` |
 | `@arx/collectors-browser` | [packages/collectors-browser](../packages/collectors-browser) | Optional Wave 2 collectors for `DESIGN`, `UX_A11Y`, `PERF`, and `SEO` (static T2 + Playwright/Axe T3 probe). | `@arx/contracts` |
+| `@arx/collectors-pro` | [packages/collectors-pro](../packages/collectors-pro) | Wave 3 deep security (`SEC-04/05/07/10`), ops (`OPS-05/06`), and `TELEMETRY` trend collectors. | `@arx/contracts` |
 | `@arx/adapters` | [packages/adapters](../packages/adapters) | Stack, package-manager, and AI tool detection; idempotent template generators with `<!-- ARX:START/END -->` merged blocks. | `@arx/contracts` |
 | `@arx/mcp` | [packages/mcp](../packages/mcp) | Local stdio JSON-RPC 2.0 MCP server (`arx_run_gate`, `arx_get_memory`, `arx_record_decision`, `arx_scorecard_summary`). | `@arx/contracts`, `@arx/core`, `@arx/collectors-core`, `@arx/adapters` |
+| `@arx/github-action` | [packages/github-action](../packages/github-action) | GitHub Actions PR quality gate, Traffic Light PR comment upsert, and Verified by Arx badge. | `@arx/contracts`, `@arx/core`, `@arx/collectors-core`, `@arx/collectors-browser`, `@arx/collectors-pro`, `@arx/adapters` |
 | `@arx/cli` | [packages/cli](../packages/cli) | Fast-startup thin CLI (`arx init/check/audit/fix/report/doctor/update/mcp`), flag parsing, Traffic Light output, and deterministic exit codes (`0\|1\|2\|3`). | `@arx/contracts`, `@arx/core`, `@arx/collectors-core`, `@arx/adapters`, `@arx/mcp` |
 
 ## 3. Core Execution Flows

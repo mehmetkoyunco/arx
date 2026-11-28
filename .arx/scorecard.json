@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "arxVersion": "0.1.0-alpha.0",
-  "timestamp": "2026-11-28T12:20:31.257Z",
-  "gitCommit": "448b9d875c878fcb32edec6731a208a669ff125b",
+  "timestamp": "2026-11-28T12:30:31.258Z",
+  "gitCommit": "7376b0c46e9a482e45b3c5c96475ec79c62c6880",
   "profile": "cli",
   "mode": "production",
   "status": "green",
@@ -129,18 +129,49 @@
     "TELEMETRY": {
       "score": 100,
       "weight": 0,
-      "status": "skipped",
+      "status": "green",
       "counts": {
         "blocker": 0,
         "critical": 0,
         "high": 0,
         "medium": 0,
         "low": 0,
-        "info": 0
+        "info": 2
       }
     }
   },
-  "findings": [],
+  "findings": [
+    {
+      "id": "TEL-01",
+      "fingerprint": "3c9512e582f1167c318007010743fd0cedb94f473c3cb06f48e439addf3ceb1f",
+      "pillar": "TELEMETRY",
+      "tier": "T2",
+      "severity": "info",
+      "title": "PRI trend: 100/100 (+2.5) across 6 run(s)",
+      "plainSummary": "Tracked 6 verification run(s); latest PRI is 100/100 (+2.5 vs previous).",
+      "evidence": {
+        "file": ".arx/history.jsonl"
+      },
+      "autoFixable": false,
+      "repairHint": "Informational trend metric; review recurring drops early.",
+      "collector": "telemetry-trends"
+    },
+    {
+      "id": "TEL-02",
+      "fingerprint": "b77abadfb26d5a101dddb5ef0e2df983331a6ff3ddb7e161eae13b22e2f23a12",
+      "pillar": "TELEMETRY",
+      "tier": "T2",
+      "severity": "info",
+      "title": "Regression rate: 20%",
+      "plainSummary": "20% of recorded transitions lowered quality or broke a previously green gate.",
+      "evidence": {
+        "file": ".arx/history.jsonl"
+      },
+      "autoFixable": false,
+      "repairHint": "Add regression tests for modules that break repeatedly.",
+      "collector": "telemetry-trends"
+    }
+  ],
   "repairQueue": [],
-  "durationMs": 30170
+  "durationMs": 43322
 }

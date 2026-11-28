@@ -1,5 +1,6 @@
 import path from "node:path";
 import { createBrowserCollectors } from "@arx/collectors-browser";
+import { createProCollectors } from "@arx/collectors-pro";
 import { ARX_SCHEMA_VERSION, ARX_VERSION, EXIT_CODES } from "@arx/contracts";
 import { ArxConfigError } from "@arx/core";
 import { runStdioMcpServer } from "@arx/mcp";
@@ -14,6 +15,7 @@ import {
 import type { CliIo } from "./types.js";
 
 export * from "./args.js";
+export * from "./certificate.js";
 export * from "./formatters.js";
 export type { CliIo } from "./types.js";
 
@@ -61,7 +63,10 @@ export async function runCli(
       case "mcp":
         await runStdioMcpServer({
           rootDir,
-          extraCollectors: createBrowserCollectors(),
+          extraCollectors: [
+            ...createBrowserCollectors(),
+            ...createProCollectors(),
+          ],
         });
         return EXIT_CODES.GREEN;
     }
