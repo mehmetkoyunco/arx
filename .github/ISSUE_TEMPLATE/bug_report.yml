@@ -1,0 +1,26 @@
+name: Bug Report
+description: Report a bug or unexpected finding in Arx CLI, collectors, MCP server, GitHub Action, or Studio Local
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug or false positive/negative.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Command run (e.g. `npx @arx-hq/cli check`), target snippet, and actual vs expected output.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "OS (Windows/macOS/Linux), Node.js version, @arx-hq/cli version"
+    validations:
+      required: true

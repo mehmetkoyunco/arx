@@ -104,7 +104,7 @@ async function inspectPackedTarballs(orderedPackages) {
         requiredFiles.push("package/dist/bin.js");
       }
       if (packedPkg.name === "@arx-hq/github-action") {
-        requiredFiles.push("package/action.yml");
+        requiredFiles.push("package/action.yml", "package/dist/bin.js");
       }
 
       for (const required of requiredFiles) {
@@ -113,11 +113,14 @@ async function inspectPackedTarballs(orderedPackages) {
         }
       }
 
-      if (packedPkg.name === "@arx-hq/cli") {
+      if (
+        packedPkg.name === "@arx-hq/cli" ||
+        packedPkg.name === "@arx-hq/github-action"
+      ) {
         const binContent = entries.get("package/dist/bin.js")?.toString("utf8");
         if (binContent && !binContent.startsWith("#!/usr/bin/env node")) {
           errors.push(
-            "@arx-hq/cli: package/dist/bin.js must start with #!/usr/bin/env node",
+            `${packedPkg.name}: package/dist/bin.js must start with #!/usr/bin/env node`,
           );
         }
       }
@@ -164,6 +167,14 @@ export async function runReleasePreflight(rootDir, options = {}) {
 
   if (!changelog.includes(`## [${version}]`)) {
     errors.push(`CHANGELOG.md is missing section heading "## [${version}]"`);
+  }
+
+  for (const actionRel of ["action.yml", "packages/github-action/action.yml"]) {
+    const actionRaw = await readFile(path.join(rootDir, actionRel), "utf8");
+    const expectedPin = `@arx-hq/github-action@${version}`;
+    if (!actionRaw.includes(expectedPin)) {
+      errors.push(`${actionRel}: expected pinned "${expectedPin}"`);
+    }
   }
 
   const packages = await loadWorkspacePackages(rootDir);

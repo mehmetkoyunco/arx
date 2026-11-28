@@ -7,6 +7,7 @@ import {
   ARX_PR_COMMENT_MARKER,
   buildVerifiedBadgeMarkdown,
   runGithubAction,
+  runGithubActionFromEnv,
   upsertPrComment,
 } from "../src/index.js";
 
@@ -100,5 +101,60 @@ describe("@arx-hq/github-action PR gate, badge & comment upsert", () => {
     });
     expect(secondUpsert.action).toBe("updated");
     expect(secondUpsert.commentId).toBe(101);
+  });
+
+  it("parses INPUT_* and GITHUB_EVENT_PATH cleanly via runGithubActionFromEnv", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "arx-gha-env-"));
+    tempDirs.push(dir);
+    await mkdir(path.join(dir, "src"), { recursive: true });
+    await writeFile(
+      path.join(dir, "package.json"),
+      JSON.stringify({ name: "gha-env-demo", type: "module" }),
+      "utf8",
+    );
+    await writeFile(
+      path.join(dir, "src/index.ts"),
+      "export const ready = true;\n",
+      "utf8",
+    );
+    const eventPath = path.join(dir, "event.json");
+    const outputPath = path.join(dir, "out.txt");
+    await writeFile(
+      eventPath,
+      JSON.stringify({ pull_request: { number: 42 } }),
+      "utf8",
+    );
+
+    const postedUrls: string[] = [];
+    const mockFetch: typeof fetch = async (input, init) => {
+      const url = String(input);
+      if ((init?.method ?? "GET") === "GET") {
+        return new Response("[]", { status: 200 });
+      }
+      postedUrls.push(url);
+      return new Response(JSON.stringify({ id: 55 }), { status: 201 });
+    };
+
+    const res = await runGithubActionFromEnv(
+      {
+        GITHUB_WORKSPACE: dir,
+        GITHUB_OUTPUT: outputPath,
+        GITHUB_REPOSITORY: "mehmetkoyunco/arx",
+        GITHUB_EVENT_PATH: eventPath,
+        INPUT_TIER: "T1",
+        INPUT_PROFILE: "cli",
+        INPUT_COMMENT_PR: "true",
+        INPUT_GITHUB_TOKEN: "ghs_test_token",
+      },
+      mockFetch,
+    );
+
+    expect(res.exitCode).toBe(EXIT_CODES.GREEN);
+    expect(res.commentAction).toBe("created");
+    expect(postedUrls[0]).toContain(
+      "/repos/mehmetkoyunco/arx/issues/42/comments",
+    );
+    const outText = await readFile(outputPath, "utf8");
+    expect(outText).toContain("exit-code=0");
   });
 });

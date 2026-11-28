@@ -1,6 +1,6 @@
 {
   "name": "@arx-hq/studio",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "description": "Arx Studio Local (arx ui) — Zero-jargon Traffic Light cockpit, 10-axis health radar, and interview wizard",
   "license": "MIT",
   "type": "module",

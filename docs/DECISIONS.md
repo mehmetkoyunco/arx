@@ -160,6 +160,20 @@ All significant architectural, tooling, schema, and trade-off decisions are reco
 - **Consequences:**
   - Zero npm scope collision; `npx @arx-hq/cli check` and `npm i -g @arx-hq/cli && arx check` work cleanly out of the box with Sigstore provenance under the official `@arx-hq` organization.
 
+---
+
+## ADR-012: Composite Self-Contained GitHub Action Distribution & Node 24 CI Runtime
+
+- **Date:** 2026-11-28
+- **Status:** Accepted
+- **Context:** A `using: node20` action pointing at gitignored `dist/index.js` fails when external repositories consume `uses: mehmetkoyunco/arx@v0.4.0`, and GitHub Actions now emits Node 20 deprecation warnings for older action major versions (`checkout@v4`, `setup-node@v4`, `pnpm@v4`).
+- **Decision:**
+  - Expose an executable `arx-github-action` binary (`dist/bin.js`) backed by pure, unit-tested `runGithubActionFromEnv()` in `@arx-hq/github-action`.
+  - Publish a root composite `action.yml` (and matching `packages/github-action/action.yml`) executing `npx --yes @arx-hq/github-action@<exact-version>`, automatically version-pinned by `scripts/bump-version.mjs` and asserted by `scripts/release-preflight.mjs`.
+  - Upgrade `.github/workflows/ci.yml` and `.github/workflows/release.yml` to Node 24 native actions (`checkout@v7`, `setup-node@v7`, `pnpm/action-setup@v6`, `softprops/action-gh-release@v3`) and run Arx self-dogfooding + release preflight on every CI run.
+- **Consequences:**
+  - External users can adopt `uses: mehmetkoyunco/arx@v0.4.0` in 3 lines with zero committed build bloat in git and zero Node 20 runner deprecation warnings.
+
 
 
 

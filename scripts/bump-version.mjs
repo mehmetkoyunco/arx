@@ -51,6 +51,16 @@ async function main() {
   }
   await writeFile(constantsPath, updatedConstants, "utf8");
 
+  for (const actionRel of ["action.yml", "packages/github-action/action.yml"]) {
+    const actionPath = path.join(rootDir, actionRel);
+    const actionRaw = await readFile(actionPath, "utf8");
+    const updatedAction = actionRaw.replace(
+      /@arx-hq\/github-action@[^\s"']+/g,
+      `@arx-hq/github-action@${nextVersion}`,
+    );
+    await writeFile(actionPath, updatedAction, "utf8");
+  }
+
   const changelog = await readFile(path.join(rootDir, "CHANGELOG.md"), "utf8");
   const distTag = computeDistTag(nextVersion);
 

@@ -1,6 +1,6 @@
 {
   "name": "@arx-hq/collectors-pro",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "description": "Wave 3 Vibe-Code AST security (Auth/RLS/Webhook/PII), license/migration ops, and telemetry collectors for Arx",
   "license": "MIT",
   "type": "module",

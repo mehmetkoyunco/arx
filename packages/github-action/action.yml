@@ -15,6 +15,10 @@ inputs:
   mode:
     description: Optional maturity mode override (prototype, production, strict)
     required: false
+  working-directory:
+    description: Target directory to audit relative to GITHUB_WORKSPACE
+    required: false
+    default: "."
   comment-pr:
     description: Post or update a Traffic Light PR comment
     required: false
@@ -26,13 +30,27 @@ inputs:
 outputs:
   status:
     description: Traffic Light status (green, yellow, red)
+    value: ${{ steps.arx.outputs.status }}
   pri-score:
     description: Overall Production Readiness Index (0-100)
+    value: ${{ steps.arx.outputs.pri-score }}
   blocked:
     description: Whether any Blocker Hard Gate triggered (true/false)
+    value: ${{ steps.arx.outputs.blocked }}
   exit-code:
     description: Deterministic Arx exit code (0, 1, 2, or 3)
+    value: ${{ steps.arx.outputs.exit-code }}
 
 runs:
-  using: node20
-  main: dist/index.js
+  using: composite
+  steps:
+    - id: arx
+      shell: bash
+      env:
+        INPUT_TIER: ${{ inputs.tier }}
+        INPUT_PROFILE: ${{ inputs.profile }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_WORKING_DIRECTORY: ${{ inputs.working-directory }}
+        INPUT_COMMENT_PR: ${{ inputs.comment-pr }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: npx --yes @arx-hq/github-action@0.4.0

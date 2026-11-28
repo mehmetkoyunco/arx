@@ -15,6 +15,7 @@ import { loadArxConfig, runOrchestrator } from "@arx-hq/core";
 import { formatPrComment, upsertPrComment } from "./pr-comment.js";
 
 export const GITHUB_ACTION_SCHEMA_VERSION = ARX_SCHEMA_VERSION;
+export * from "./env-runner.js";
 export * from "./pr-comment.js";
 
 export interface RunGithubActionOptions {

@@ -4,6 +4,13 @@ All notable changes to **Arx** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] — 2026-11-28
+
+### Added & Improved (First Stable Release — Waves 1–4 Complete)
+- **Zero-Build Composite GitHub Action (`action.yml` + `@arx-hq/github-action` bin):** Added runnable `arx-github-action` CLI binary (`runGithubActionFromEnv`) and root `action.yml` pinned to the exact release version so any repository can run `uses: mehmetkoyunco/arx@v0.4.0` out of the box without committed `dist/` artifacts (`ADR-012`).
+- **Node 24 GitHub Actions & OSS Community Hygiene:** Upgraded CI and Release workflows to `actions/checkout@v7`, `actions/setup-node@v7`, `pnpm/action-setup@v6`, and `softprops/action-gh-release@v3` (zero Node 20 deprecation warnings); added Arx self-dogfooding + `pnpm release:check` into `ci.yml`, weekly `.github/dependabot.yml`, and structured GitHub Issue forms.
+- **Flagship OSS Documentation:** Expanded root `README.md` with live npm/CI badges, real 60-second Vibe-Code Autopsy output, copy-paste MCP server config, and GitHub Action PR Gate snippet.
+
 ## [0.4.0-alpha.1] — 2026-11-28
 
 ### Added & Changed (Official `@arx-hq/*` npm Release & Provenance Pipeline)

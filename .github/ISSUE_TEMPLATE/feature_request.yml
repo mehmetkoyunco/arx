@@ -1,0 +1,19 @@
+name: Feature / Collector Proposal
+description: Propose a new metric collector, agent adapter, or Studio enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What production quality, security, UX, or DX failure mode does this eliminate?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed deterministic check or behavior
+      description: How should Arx detect/score it cleanly across Windows, macOS, and Linux?
+    validations:
+      required: true

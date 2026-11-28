@@ -21,13 +21,13 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js ${{ matrix.node }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
@@ -49,3 +49,9 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Arx self-dogfooding & release preflight
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: |
+          node packages/cli/dist/bin.js check --ci
+          pnpm release:check

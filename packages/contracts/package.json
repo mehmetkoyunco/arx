@@ -1,6 +1,6 @@
 {
   "name": "@arx-hq/contracts",
-  "version": "0.4.0-alpha.1",
+  "version": "0.4.0",
   "description": "Shared Zod schemas, domain contracts, and configuration helpers for Arx",
   "license": "MIT",
   "type": "module",

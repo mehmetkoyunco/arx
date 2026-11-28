@@ -2,23 +2,26 @@
 
 This example simulates a typical AI-generated SaaS app that **compiles cleanly** yet ships **critical security, database, design, UX, and operational defects**.
 
-## Run the 60-Second Demo from Repo Root
+## Run Directly via Public npm (`npx @arx-hq/cli`)
 
 ```bash
 # 1. Run Arx 360 Quality & Security Gate -> RED (BLOCKED, exit 2)
-node packages/cli/dist/bin.js check --cwd examples/vibe-saas-demo
+npx @arx-hq/cli check --cwd examples/vibe-saas-demo
 
 # 2. Apply deterministic safe auto-fixes (.env.example sync)
-node packages/cli/dist/bin.js fix --safe --cwd examples/vibe-saas-demo
+npx @arx-hq/cli fix --safe --cwd examples/vibe-saas-demo
 
 # 3. Generate a client-ready printable Production Certificate (SVG radar + SHA-256)
-node packages/cli/dist/bin.js report --format certificate --out out/certificate.html --cwd examples/vibe-saas-demo
+npx @arx-hq/cli report --format certificate --out out/certificate.html --cwd examples/vibe-saas-demo
 
 # 4. Launch Arx Studio Local zero-jargon Traffic Light Cockpit
-node packages/cli/dist/bin.js ui --cwd examples/vibe-saas-demo
+npx @arx-hq/cli ui --cwd examples/vibe-saas-demo
 ```
 
+*(When developing locally inside this monorepo, you can also run `node packages/cli/dist/bin.js` in place of `npx @arx-hq/cli`.)*
+
 ## Intentional Defects Embedded
+
 - `SEC-04` (Blocker): Unauthenticated `POST` handler in `src/app/api/billing/route.ts`
 - `SEC-05` (Critical): SQL table `subscriptions` missing Row Level Security in `supabase/migrations/001_billing.sql`
 - `SEC-07` (Blocker): Unsigned Stripe webhook in `src/app/api/webhooks/stripe/route.ts`
