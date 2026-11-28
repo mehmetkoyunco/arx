@@ -3,8 +3,8 @@
 > **Hard Budget:** Strictly <= 50 lines. Last updated: `2026-11-28`.
 
 ## Current Phase & Step
-- **Phase:** Release Ready (`v0.4.0-alpha.0`) — Tagged & Live-Verified
-- **Active Step:** All Waves 1–4, OSS Release Kit, Demo & Live Studio QA Complete
+- **Phase:** Live OSS Release (`v0.4.0-alpha.0`) on `github.com/MehmetKoyun0/arx`
+- **Active Step:** All Waves 1–4 Published; 6/6 Cross-Platform CI Matrix Passing
 - **Overall Health:** 🟢 GREEN (`PRI: 100/100`, `0 Blocker`, `0 Findings`)
 
 ## Last Verified Quality Gate
@@ -19,10 +19,10 @@
 
 ## Completed Milestones
 - [x] Waves 1–4 (`v0.1.0`..`v0.4.0-alpha.0`): 10 packages, 28 collectors, MCP, GH Action, Certificate, Studio Local
-- [x] OSS Release Kit: `LICENSE`, `README`, `CHANGELOG`, `CONTRIBUTING`, `SECURITY`, `release.yml`, `examples/vibe-saas-demo`
+- [x] OSS Release Kit & GitHub Publish: 6/6 CI matrix (`ubuntu`/`macos`/`windows` x Node 20/22) GREEN
 
 ## Next Up
-- [ ] Push `main` & tag `v0.4.0-alpha.0` to GitHub remote + publish npm release
+- [ ] Optional: configure `NPM_TOKEN` repo secret to auto-publish `@arx/*` packages to npm with provenance
 
 ## Active Risks / Blockers
 - Unscoped `arx` is taken on npm (`ADR-009`); publish under `@arx/*` (or `@arx-hq/*`).

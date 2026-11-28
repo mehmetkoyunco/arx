@@ -37,16 +37,23 @@ jobs:
         run: node packages/cli/dist/bin.js check --ci
 
       - name: Pack release tarballs
-        run: pnpm -r exec pnpm pack --pack-destination ../../release-artifacts
+        run: |
+          mkdir -p release-artifacts
+          pnpm -r exec pnpm pack --pack-destination ../../release-artifacts
 
       - name: Publish to npm (when NPM_TOKEN configured)
-        if: ${{ secrets.NPM_TOKEN != '' }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: pnpm -r publish --access public --no-git-checks --provenance
+        run: |
+          if [ -n "$NODE_AUTH_TOKEN" ]; then
+            pnpm -r publish --access public --no-git-checks --provenance
+          else
+            echo "NPM_TOKEN secret not configured; skipping npm registry publish."
+          fi
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: true
           files: release-artifacts/*.tgz
