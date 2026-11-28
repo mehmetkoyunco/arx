@@ -3,17 +3,17 @@
 > **Hard Budget:** Strictly <= 50 lines. Last updated: `2026-11-28`.
 
 ## Current Phase & Step
-- **Phase:** Live OSS Release (`v0.4.0-alpha.0`) on `github.com/mehmetkoyunco/arx`
-- **Active Step:** All Waves 1–4 Published; 6/6 Cross-Platform CI Matrix Passing
+- **Phase:** Live npm & GitHub OSS Release (`v0.4.0-alpha.1`) — `@arx-hq/*`
+- **Active Step:** Publishing all 10 `@arx-hq/*` packages to npm with Sigstore provenance
 - **Overall Health:** 🟢 GREEN (`PRI: 100/100`, `0 Blocker`, `0 Findings`)
 
 ## Last Verified Quality Gate
-- **Date:** `2026-11-28` (`v0.4.0-alpha.0`)
+- **Date:** `2026-11-28` (`v0.4.0-alpha.1`)
 - `pnpm check:docs`: PASS (`AGENTS.md` 73/200, `docs/STATUS.md` <=50)
 - `pnpm typecheck`: PASS (`0` errors)
-- `pnpm lint`: PASS (`147` files, `0` errors, `0` warnings)
-- `pnpm test`: PASS (`26` files, `64` tests — unit + Wave 1–3 + Studio API)
-- `pnpm build` & `pnpm pack`: PASS (`10/10` packages built & tarball-verified)
+- `pnpm lint`: PASS (`155` files, `0` errors, `0` warnings)
+- `pnpm test`: PASS (`27` files, `68` tests — unit + Wave 1–3 + Studio + release pipeline)
+- `pnpm build` & `pnpm release:check`: PASS (`10/10` `@arx-hq/*` packages & tarballs verified)
 - Self-Dogfooding (`arx check`): PASS 🟢 GREEN (`PRI 100/100`, `17` collectors, `exit 0`)
 - Live Studio QA (`arx ui`): PASS (`0` console errors, `0` overflow, full TR/EN + PDF print)
 

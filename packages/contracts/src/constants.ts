@@ -1,5 +1,5 @@
 export const ARX_SCHEMA_VERSION = "1.0.0" as const;
-export const ARX_VERSION = "0.4.0-alpha.0" as const;
+export const ARX_VERSION = "0.4.0-alpha.1" as const;
 
 export const PILLARS = [
   "CODE",

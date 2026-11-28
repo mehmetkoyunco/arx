@@ -1,6 +1,6 @@
 {
   "name": "@arx-hq/collectors-browser",
-  "version": "0.4.0-alpha.0",
+  "version": "0.4.0-alpha.1",
   "description": "Optional Wave 2 DESIGN, UX_A11Y, PERF, and SEO collectors for Arx",
   "license": "MIT",
   "type": "module",

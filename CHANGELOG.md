@@ -4,6 +4,14 @@ All notable changes to **Arx** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.4.0-alpha.1] — 2026-11-28
+
+### Added & Changed (Official `@arx-hq/*` npm Release & Provenance Pipeline)
+- **Official npm Scope (`ADR-011`):** Migrated all 10 monorepo packages to **`@arx-hq/*`** (`@arx-hq/cli`, `@arx-hq/core`, `@arx-hq/contracts`, `@arx-hq/adapters`, `@arx-hq/collectors-core`, `@arx-hq/collectors-browser`, `@arx-hq/collectors-pro`, `@arx-hq/mcp`, `@arx-hq/github-action`, `@arx-hq/studio`) while preserving the `arx` CLI binary, `arx.config.ts`, and `.arx/`.
+- **Deterministic npm Release Pipeline (`ADR-010`):** Added pure Node.js release tooling (`scripts/release-preflight.mjs`, `scripts/bump-version.mjs`, `scripts/pack-release.mjs`, `scripts/publish-npm.mjs`) with tarball-level inspection, Kahn topological publishing, automatic dist-tag routing (`alpha`/`beta`/`next`/`latest`), idempotent retries, `SHA256SUMS.txt`, and Sigstore `--provenance`.
+- **Package Publishing Metadata:** Added per-package `README.md`, `LICENSE`, `repository` (`mehmetkoyunco/arx`), `homepage`, `bugs`, and clean `publishConfig.exports` across all 10 packages.
+- **Collector Polish:** Recognized standard `GITHUB_ACTIONS` CI environment variable in `OPS-02`.
+
 ## [0.4.0-alpha.0] — 2026-11-28
 
 ### Added (Wave 4 — Arx Studio Local & Release Readiness)
