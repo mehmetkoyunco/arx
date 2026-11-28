@@ -159,7 +159,7 @@ snapshots:
 lockfileVersion: '9.0'
 
 settings:
-  autoInstallPeers: true
+  autoInstallPeers: false
   excludeLinksFromLockfile: false
 
 overrides:
@@ -197,6 +197,9 @@ importers:
       '@arx/adapters':
         specifier: workspace:*
         version: link:../adapters
+      '@arx/collectors-browser':
+        specifier: workspace:*
+        version: link:../collectors-browser
       '@arx/collectors-core':
         specifier: workspace:*
         version: link:../collectors-core
@@ -206,6 +209,18 @@ importers:
       '@arx/core':
         specifier: workspace:*
         version: link:../core
+      '@arx/mcp':
+        specifier: workspace:*
+        version: link:../mcp
+
+  packages/collectors-browser:
+    dependencies:
+      '@arx/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
 
   packages/collectors-core:
     dependencies:
@@ -230,6 +245,24 @@ importers:
       '@arx/contracts':
         specifier: workspace:*
         version: link:../contracts
+
+  packages/mcp:
+    dependencies:
+      '@arx/adapters':
+        specifier: workspace:*
+        version: link:../adapters
+      '@arx/collectors-core':
+        specifier: workspace:*
+        version: link:../collectors-core
+      '@arx/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@arx/core':
+        specifier: workspace:*
+        version: link:../core
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
 packages:
 

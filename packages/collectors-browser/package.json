@@ -1,0 +1,42 @@
+{
+  "name": "@arx/collectors-browser",
+  "version": "0.1.0-alpha.0",
+  "description": "Optional Wave 2 DESIGN, UX_A11Y, PERF, and SEO collectors for Arx",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@arx/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@arx/contracts": "workspace:*",
+    "typescript": "^5.9.0"
+  },
+  "peerDependencies": {
+    "@axe-core/playwright": ">=4.0.0",
+    "playwright": ">=1.40.0"
+  },
+  "peerDependenciesMeta": {
+    "@axe-core/playwright": {
+      "optional": true
+    },
+    "playwright": {
+      "optional": true
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { detectEnvironment } from "@arx/adapters";
+import { createBrowserCollectors } from "@arx/collectors-browser";
 import { createCoreCollectors } from "@arx/collectors-core";
 import type { ExitCode } from "@arx/contracts";
 import { loadArxConfig, runOrchestrator } from "@arx/core";
@@ -29,7 +30,7 @@ export async function runCheckOrAuditCommand(
       packageManager: env.packageManager,
       hasGit: env.hasGit,
     },
-    collectors: createCoreCollectors(),
+    collectors: [...createCoreCollectors(), ...createBrowserCollectors()],
     tier,
     ...(args.pillars ? { pillars: args.pillars } : {}),
     ci: args.ci,

@@ -8,9 +8,10 @@
 
 Arx is a 360-degree deterministic software quality, security, and production-readiness harness (`@arx/*`, CLI `arx`).
 
-- **Active Phase:** Phase 0 -> Wave 1 (`v0.1.0-alpha`) — TypeScript + Node.js vertical wedge.
-- **In Scope (Wave 1):** `@arx/contracts`, `@arx/core`, `@arx/collectors-core`, `@arx/adapters`, `@arx/cli`, fixtures, and self-dogfooding.
-- **Strictly Out of Scope (Do Not Start in Wave 1):** `@arx/collectors-browser` (Playwright/Lighthouse/Axe), `@arx/mcp`, `@arx/collectors-pro`, Polar.sh licensing, PDF certificates, `apps/studio`, Tauri/Cloud, Python/Go/Flutter collectors.
+- **Active Phase:** Wave 2 (`v0.2.0-alpha`) — Local MCP Server + Browser/Design/UX/Perf/SEO Collectors.
+- **Completed:** Phase 0 + Wave 1 (`@arx/contracts`, `@arx/core`, `@arx/collectors-core`, `@arx/adapters`, `@arx/cli`, fixtures, Self-Dogfooding).
+- **In Scope (Wave 2):** `@arx/mcp` (`arx mcp`), `@arx/collectors-browser` (`DESIGN`, `UX_A11Y`, `PERF`, `SEO`), web fixtures, OSS polish.
+- **Strictly Out of Scope (Wave 3+):** `@arx/collectors-pro`, Polar.sh licensing, PDF certificates, `apps/studio`, Tauri/Cloud, Python/Go/Flutter collectors.
 
 ## 2. Immutable Naming Contract
 
@@ -23,32 +24,32 @@ Arx is a 360-degree deterministic software quality, security, and production-rea
 | User Config File | `arx.config.ts` |
 | Merged Block Markers | `<!-- ARX:START -->` / `<!-- ARX:END -->` |
 | Inline Suppression | `// arx-ignore <METRIC-ID> --reason "<reason>"` |
+| MCP Tool Prefix | `arx_*` |
 
 ## 3. Repository Map
 
 - `packages/contracts/` — Shared Zod schemas, domain types, `CollectorPlugin`, `defineArxConfig()`.
 - `packages/core/` — Scoring & Hard Gate engine, bounded repair tracker, SHA-256 manifest upgrader, tiered orchestrator.
-- `packages/collectors-core/` — Wave 1 T1/T2 collectors (`CODE`, `ARCH`, `TEST`, `SEC`-Free, basic `OPS`).
+- `packages/collectors-core/` — T1/T2 collectors (`CODE`, `ARCH`, `TEST`, `SEC`-Free, basic `OPS`).
+- `packages/collectors-browser/` — Wave 2 optional collectors (`DESIGN`, `UX_A11Y`, `PERF`, `SEO`).
 - `packages/adapters/` — Stack/agent detection and idempotent template generators (`AGENTS.md`, Claude, Cursor, Codex, CI).
-- `packages/cli/` — Thin `arx` CLI (`init`, `check`, `audit`, `report`, `doctor`, `update`) with exit codes `0|1|2|3`.
+- `packages/mcp/` — Local stdio MCP server (`arx_run_gate`, `arx_get_memory`, `arx_record_decision`, `arx_scorecard_summary`).
+- `packages/cli/` — Thin `arx` CLI (`init`, `check`, `audit`, `fix`, `report`, `doctor`, `update`, `mcp`) with exit codes `0|1|2|3`.
 - `docs/` — Living project memory (`PROJECT.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `STATUS.md`).
 
 ## 4. Module Boundaries (Enforced)
 
 - `contracts` has **zero** internal `@arx/*` dependencies.
-- `core`, `collectors-core`, and `adapters` may depend only on `@arx/contracts` (never on `@arx/cli` or each other cyclically).
-- `cli` is a thin presentation/composition shell importing `@arx/contracts`, `@arx/core`, `@arx/collectors-core`, and `@arx/adapters`.
-- No circular dependencies anywhere in the workspace.
+- `core`, `collectors-core`, `collectors-browser`, and `adapters` may depend only on `@arx/contracts`.
+- `mcp` composes `@arx/contracts`, `@arx/core`, `@arx/collectors-core`, and `@arx/adapters` (never `@arx/cli`).
+- `cli` is a thin presentation/composition shell importing workspace packages cleanly with zero circular dependencies.
 
 ## 5. Mandatory Verification Gate
 
 Every logical step MUST pass all checks before advancing:
 
 ```text
-pnpm typecheck
-pnpm lint
-pnpm test
-pnpm build
+pnpm check:docs && pnpm typecheck && pnpm lint && pnpm test && pnpm build
 ```
 
 Plus documentation budgets:
@@ -60,19 +61,11 @@ Plus documentation budgets:
 
 - **No `any`**, no empty `catch {}`, no silently swallowed errors, no commented-out dead code, no `// TODO` markers, no `test.skip` to hide failures.
 - **Max 400 lines per source file**; extract pure, unit-testable modules.
-- **Zero Bash dependencies:** All runtime and test code must work natively on Windows, macOS, and Linux using Node.js APIs (`node:fs/promises`, `node:path`, `node:crypto`, `execa`). Never rely on `sh`, `grep`, `sed`, or `chmod`.
-- **No hardcoded secrets** in source code (synthetic test fixtures must use clearly fake, non-live dummy tokens).
-- **Local-first & deterministic:** Zero external network calls or LLM server dependencies in scoring, hard gates, or core collectors.
+- **Zero Bash dependencies:** All runtime and test code must work natively on Windows, macOS, and Linux using Node.js APIs (`node:fs/promises`, `node:path`, `node:crypto`, `execa`).
+- **No hardcoded secrets** in source code; **local-first & deterministic** execution.
 
 ## 7. Bounded Self-Healing Protocol (Anti-Loop)
 
-- Diagnose root cause before editing; never blindly retry.
-- Maximum **3 repair attempts** for a failing check.
-- If the **exact same error signature repeats twice in a row**, STOP immediately and report root cause, attempted fixes, and clear options to the user.
-
-## 8. File Ownership Rules
-
-- **User-owned (`docs/*`, `arx.config.ts`):** Never overwritten automatically by tooling.
-- **Managed (`.arx/workflows/*`, `.cursor/rules/arx-*.mdc`, `.claude/commands/arx-*`):** Protected by SHA-256 manifest hashes.
-- **Merged (`AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `.github/workflows/ci.yml`):** Only Arx-marked sections may be updated automatically.
+- Diagnose root cause before editing; maximum **3 repair attempts** for a failing check.
+- If the **exact same error signature repeats twice in a row**, STOP immediately and escalate with root cause and options.
 <!-- ARX:END -->

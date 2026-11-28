@@ -99,6 +99,8 @@ export async function detectEnvironment(
     hasEslintRc,
     hasNextConfig,
     hasViteConfig,
+    hasIndexHtml,
+    hasPublicIndexHtml,
     hasClaudeDir,
     hasClaudeMd,
     hasCursorDir,
@@ -113,6 +115,8 @@ export async function detectEnvironment(
     exists(path.join(absRoot, ".eslintrc.json")),
     exists(path.join(absRoot, "next.config.mjs")),
     exists(path.join(absRoot, "vite.config.ts")),
+    exists(path.join(absRoot, "index.html")),
+    exists(path.join(absRoot, "public/index.html")),
     exists(path.join(absRoot, ".claude")),
     exists(path.join(absRoot, "CLAUDE.md")),
     exists(path.join(absRoot, ".cursor")),
@@ -137,6 +141,9 @@ export async function detectEnvironment(
   if (allDeps.has("react")) {
     stacks.push("react");
   }
+  if (hasIndexHtml || hasPublicIndexHtml) {
+    stacks.push("web");
+  }
   if (
     allDeps.has("express") ||
     allDeps.has("fastify") ||
@@ -149,7 +156,8 @@ export async function detectEnvironment(
   const hasWebUi =
     stacks.includes("nextjs") ||
     stacks.includes("vite") ||
-    stacks.includes("react");
+    stacks.includes("react") ||
+    stacks.includes("web");
 
   let suggestedProfile: Profile = "saas-web";
   if (pkg?.bin && !hasWebUi) {

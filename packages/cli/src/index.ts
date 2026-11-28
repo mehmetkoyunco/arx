@@ -1,6 +1,8 @@
 import path from "node:path";
+import { createBrowserCollectors } from "@arx/collectors-browser";
 import { ARX_SCHEMA_VERSION, ARX_VERSION, EXIT_CODES } from "@arx/contracts";
 import { ArxConfigError } from "@arx/core";
+import { runStdioMcpServer } from "@arx/mcp";
 import { CliUsageError, parseCliArgs, renderHelpText } from "./args.js";
 import { runCheckOrAuditCommand } from "./commands/check-audit.js";
 import { runFixCommand } from "./commands/fix.js";
@@ -56,6 +58,12 @@ export async function runCli(
         return await runReportCommand(args, rootDir, io);
       case "doctor":
         return await runDoctorCommand(args, rootDir, io);
+      case "mcp":
+        await runStdioMcpServer({
+          rootDir,
+          extraCollectors: createBrowserCollectors(),
+        });
+        return EXIT_CODES.GREEN;
     }
   } catch (error) {
     if (error instanceof CliUsageError || error instanceof ArxConfigError) {

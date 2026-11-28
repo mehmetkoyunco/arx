@@ -78,4 +78,19 @@ All significant architectural, tooling, schema, and trade-off decisions are reco
   - Zero code-execution risk when loading standard `arx.config.ts` files on Node 20/22/24.
   - High-precision AST findings with zero string-literal false positives during self-dogfooding.
 
+---
+
+## ADR-006: Zero-Dependency Stdio MCP Server (`@arx/mcp`) and Optional Browser Collector Engine (`@arx/collectors-browser`)
+
+- **Date:** 2026-11-28
+- **Status:** Accepted
+- **Context:** Wave 2 adds structured AI agent access over MCP (`arx mcp`) and four UI/web pillars (`DESIGN`, `UX_A11Y`, `PERF`, `SEO`). Installing heavy MCP SDK transitive trees or forcing mandatory Playwright Chromium downloads into the core CLI would bloat install size, slow CLI startup, and expand CVE surface.
+- **Decision:**
+  - Implement `@arx/mcp` directly on Node.js streams + Zod implementing the MCP JSON-RPC 2.0 stdio protocol (`initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`) with the 4 canonical tools (`arx_run_gate`, `arx_get_memory`, `arx_record_decision`, `arx_scorecard_summary`).
+  - Keep `@arx/collectors-browser` strictly modular: static T2 collectors (`DES-01`, `PERF-02/03/04/05`, `UX-06`, static `SEO-01..04`) run locally with zero browser binary dependency, while T3 live multi-viewport checks (`DES-02/03/06`, `UX-01..05`, `PERF-01`) load `playwright` / `@axe-core/playwright` dynamically as optional peer dependencies behind a testable `BrowserProbe` interface.
+- **Consequences:**
+  - `< 20ms` MCP server startup with zero third-party CVE exposure and full cross-platform stdio reliability.
+  - Core `arx init`/`check` remains fast and lightweight while full browser auditing activates seamlessly when `appUrl` and Playwright are available.
+
+
 

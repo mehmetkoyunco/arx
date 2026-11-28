@@ -27,9 +27,10 @@ npx arx fix --safe
 # 4. Generate a shareable Production Readiness report
 npx arx report --format html --out arx-report.html
 
-# 5. Diagnose harness health or safely upgrade Arx-managed rules
+# 5. Diagnose harness health, safely upgrade rules, or start local MCP server
 npx arx doctor
 npx arx update
+npx arx mcp
 ```
 
 ## CLI Exit Codes
@@ -47,9 +48,11 @@ npx arx update
 | :--- | :--- |
 | `@arx/contracts` | Shared Zod schemas, domain contracts, `CollectorPlugin`, `defineArxConfig()` |
 | `@arx/core` | Capped-penalty scoring, Hard Gate, repair tracker, SHA-256 upgrader, orchestrator |
-| `@arx/collectors-core` | Wave 1 T1/T2 collectors (`CODE`, `ARCH`, `TEST`, `SEC`-Free, `OPS`) |
+| `@arx/collectors-core` | T1/T2 collectors (`CODE`, `ARCH`, `TEST`, `SEC`-Free, `OPS`) |
+| `@arx/collectors-browser` | Optional Wave 2 collectors (`DESIGN`, `UX_A11Y`, `PERF`, `SEO`) with Playwright/Axe probe |
 | `@arx/adapters` | Stack/agent detection and idempotent template generators |
-| `@arx/cli` | Thin `arx` CLI (`init`, `check`, `audit`, `fix`, `report`, `doctor`, `update`) |
+| `@arx/mcp` | Local stdio MCP server (`arx_run_gate`, `arx_get_memory`, `arx_record_decision`, `arx_scorecard_summary`) |
+| `@arx/cli` | Thin `arx` CLI (`init`, `check`, `audit`, `fix`, `report`, `doctor`, `update`, `mcp`) |
 
 ## Development Verification
 

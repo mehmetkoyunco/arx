@@ -18,6 +18,7 @@ export type CliCommand =
   | "report"
   | "doctor"
   | "update"
+  | "mcp"
   | "help"
   | "version";
 
@@ -57,6 +58,7 @@ const VALID_COMMANDS = new Set<string>([
   "report",
   "doctor",
   "update",
+  "mcp",
   "help",
 ]);
 
@@ -286,6 +288,7 @@ export function renderHelpText(): string {
     "  report     Generate Markdown, JSON, or HTML report from .arx/scorecard.json",
     "  doctor     Diagnose environment, docs budgets, hooks, and manifest health",
     "  update     Hash-protected update of Arx-managed rules (never overwrites docs/)",
+    "  mcp        Start local stdio MCP server for AI coding agents",
     "",
     "Global Options:",
     "  --json                 Output structured JSON",

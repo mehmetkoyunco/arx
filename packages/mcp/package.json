@@ -1,0 +1,33 @@
+{
+  "name": "@arx/mcp",
+  "version": "0.1.0-alpha.0",
+  "description": "Local stdio Model Context Protocol (MCP) server for AI coding agents using Arx",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@arx/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@arx/adapters": "workspace:*",
+    "@arx/collectors-core": "workspace:*",
+    "@arx/contracts": "workspace:*",
+    "@arx/core": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}

@@ -16,7 +16,12 @@ export default defineConfig({
         rootDir,
         "packages/collectors-core/src/index.ts",
       ),
+      "@arx/collectors-browser": path.resolve(
+        rootDir,
+        "packages/collectors-browser/src/index.ts",
+      ),
       "@arx/adapters": path.resolve(rootDir, "packages/adapters/src/index.ts"),
+      "@arx/mcp": path.resolve(rootDir, "packages/mcp/src/index.ts"),
       "@arx/cli": path.resolve(rootDir, "packages/cli/src/index.ts"),
     },
   },

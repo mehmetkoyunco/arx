@@ -1,7 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "arxVersion": "0.1.0-alpha.0",
-  "timestamp": "2026-11-28T12:07:46.886Z",
+  "timestamp": "2026-11-28T12:20:31.257Z",
+  "gitCommit": "448b9d875c878fcb32edec6731a208a669ff125b",
   "profile": "cli",
   "mode": "production",
   "status": "green",
@@ -10,7 +11,7 @@
   "pillarScores": {
     "CODE": {
       "score": 100,
-      "weight": 0.26,
+      "weight": 0.25,
       "status": "green",
       "counts": {
         "blocker": 0,
@@ -23,7 +24,7 @@
     },
     "ARCH": {
       "score": 100,
-      "weight": 0.21,
+      "weight": 0.2,
       "status": "green",
       "counts": {
         "blocker": 0,
@@ -36,7 +37,7 @@
     },
     "TEST": {
       "score": 100,
-      "weight": 0.26,
+      "weight": 0.25,
       "status": "green",
       "counts": {
         "blocker": 0,
@@ -49,7 +50,7 @@
     },
     "SEC": {
       "score": 100,
-      "weight": 0.16,
+      "weight": 0.15,
       "status": "green",
       "counts": {
         "blocker": 0,
@@ -88,8 +89,8 @@
     },
     "PERF": {
       "score": 100,
-      "weight": 0,
-      "status": "skipped",
+      "weight": 0.05,
+      "status": "green",
       "counts": {
         "blocker": 0,
         "critical": 0,
@@ -114,7 +115,7 @@
     },
     "OPS": {
       "score": 100,
-      "weight": 0.11,
+      "weight": 0.1,
       "status": "green",
       "counts": {
         "blocker": 0,
@@ -141,5 +142,5 @@
   },
   "findings": [],
   "repairQueue": [],
-  "durationMs": 38381
+  "durationMs": 30170
 }

@@ -28,8 +28,10 @@
   },
   "dependencies": {
     "@arx/adapters": "workspace:*",
+    "@arx/collectors-browser": "workspace:*",
     "@arx/collectors-core": "workspace:*",
     "@arx/contracts": "workspace:*",
-    "@arx/core": "workspace:*"
+    "@arx/core": "workspace:*",
+    "@arx/mcp": "workspace:*"
   }
 }
