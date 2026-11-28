@@ -1,0 +1,30 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      "@arx/contracts": path.resolve(
+        rootDir,
+        "packages/contracts/src/index.ts",
+      ),
+      "@arx/core": path.resolve(rootDir, "packages/core/src/index.ts"),
+      "@arx/collectors-core": path.resolve(
+        rootDir,
+        "packages/collectors-core/src/index.ts",
+      ),
+      "@arx/adapters": path.resolve(rootDir, "packages/adapters/src/index.ts"),
+      "@arx/cli": path.resolve(rootDir, "packages/cli/src/index.ts"),
+    },
+  },
+  test: {
+    environment: "node",
+    testTimeout: 30_000,
+    include: ["packages/*/test/**/*.test.ts", "tests/integration/**/*.test.ts"],
+    exclude: ["node_modules", "**/dist/**", "tests/fixtures/**"],
+    passWithNoTests: false,
+  },
+});

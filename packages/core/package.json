@@ -1,0 +1,29 @@
+{
+  "name": "@arx/core",
+  "version": "0.1.0-alpha.0",
+  "description": "Deterministic scoring, Hard Gate, bounded self-healing, manifest upgrader, and tiered orchestrator for Arx",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "@arx/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@arx/contracts": "workspace:*"
+  }
+}

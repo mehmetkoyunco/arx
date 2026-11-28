@@ -1,0 +1,63 @@
+# Arx
+
+> **360-degree deterministic software quality, security, and production-readiness harness for AI-assisted and human engineering teams.**
+
+Arx eliminates the *"code compiles, product is broken"* failure mode by unifying static analysis, architecture boundaries, tests, security, design/UX, performance, SEO, and operational readiness under a single deterministic scoring engine with **Blocker Hard Gates** and **Bounded Self-Healing**.
+
+## Key Capabilities
+
+- **Noise-Resistant PRI Scoring & Hard Gates:** Capped per-severity penalties ensure 50 minor style warnings never outweigh a single security or build blocker.
+- **Bounded Self-Healing (Anti-Loop):** Tracks error fingerprints in `.arx/repair-state.json`, capping repair loops at 3 attempts and stopping immediately if the exact same error repeats consecutively.
+- **Zero-Data-Loss File Ownership:** Four-tier SHA-256 manifest protocol (`user-owned`, `managed`, `merged`, `managed-state`) guarantees `arx update` never overwrites `docs/*` or `arx.config.ts`.
+- **Multi-Agent Adapters:** Generates idempotent rules and hooks for `AGENTS.md`, Claude Code (`CLAUDE.md`, `.claude/settings.json`, commands), Cursor (`.cursor/rules/arx-*.mdc`), Codex (`.codex/config.toml`), and GitHub Actions CI.
+- **100% Local-First & Cross-Platform:** Pure Node.js (`>= 20 LTS`), ESM TypeScript, zero Bash dependencies — identical behavior on Windows, macOS, and Linux.
+
+## Quick Start
+
+```bash
+# 1. Initialize memory docs, agent adapters, hooks, and CI
+npx arx init --profile saas-web
+
+# 2. Run the tiered quality gate (T1 + T2) and inspect the prioritized repair queue
+npx arx check
+
+# 3. Apply safe, deterministic auto-fixes (format, .gitignore .env guard, .env.example sync)
+npx arx fix --safe
+
+# 4. Generate a shareable Production Readiness report
+npx arx report --format html --out arx-report.html
+
+# 5. Diagnose harness health or safely upgrade Arx-managed rules
+npx arx doctor
+npx arx update
+```
+
+## CLI Exit Codes
+
+| Exit Code | Status | Meaning |
+| :---: | :--- | :--- |
+| `0` | 🟢 **GREEN** | `0 Blocker`, threshold met — ready to merge/ship |
+| `1` | 🟡 **YELLOW** | `0 Blocker`, below green threshold or non-blocking warnings |
+| `2` | 🔴 **RED** | `>= 1 Blocker` Hard Gate veto or score below red floor |
+| `3` | ⚙️ **ERROR** | Configuration or CLI usage error |
+
+## Monorepo Architecture
+
+| Package | Description |
+| :--- | :--- |
+| `@arx/contracts` | Shared Zod schemas, domain contracts, `CollectorPlugin`, `defineArxConfig()` |
+| `@arx/core` | Capped-penalty scoring, Hard Gate, repair tracker, SHA-256 upgrader, orchestrator |
+| `@arx/collectors-core` | Wave 1 T1/T2 collectors (`CODE`, `ARCH`, `TEST`, `SEC`-Free, `OPS`) |
+| `@arx/adapters` | Stack/agent detection and idempotent template generators |
+| `@arx/cli` | Thin `arx` CLI (`init`, `check`, `audit`, `fix`, `report`, `doctor`, `update`) |
+
+## Development Verification
+
+```bash
+pnpm install
+pnpm verify
+```
+
+## License
+
+[MIT](./LICENSE)

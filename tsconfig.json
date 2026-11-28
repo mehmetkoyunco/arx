@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@arx/contracts": ["./packages/contracts/src/index.ts"],
+      "@arx/core": ["./packages/core/src/index.ts"],
+      "@arx/collectors-core": ["./packages/collectors-core/src/index.ts"],
+      "@arx/adapters": ["./packages/adapters/src/index.ts"],
+      "@arx/cli": ["./packages/cli/src/index.ts"]
+    }
+  },
+  "include": [
+    "arx.config.ts",
+    "vitest.config.ts",
+    "packages/*/src/**/*.ts",
+    "packages/*/test/**/*.ts",
+    "packages/*/tsup.config.ts",
+    "tests/integration/**/*.ts"
+  ],
+  "exclude": ["node_modules", "**/dist/**", "tests/fixtures"]
+}

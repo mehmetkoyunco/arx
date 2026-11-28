@@ -1,0 +1,10 @@
+{
+  "name": "broken-vibe-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/broken.test.mjs",
+    "build": "node -e \"console.error('build broken'); process.exit(1)\""
+  }
+}

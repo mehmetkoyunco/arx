@@ -1,0 +1,145 @@
+{
+  "schemaVersion": "1.0.0",
+  "arxVersion": "0.1.0-alpha.0",
+  "timestamp": "2026-11-28T12:07:46.886Z",
+  "profile": "cli",
+  "mode": "production",
+  "status": "green",
+  "blocked": false,
+  "overallScore": 100,
+  "pillarScores": {
+    "CODE": {
+      "score": 100,
+      "weight": 0.26,
+      "status": "green",
+      "counts": {
+        "blocker": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    "ARCH": {
+      "score": 100,
+      "weight": 0.21,
+      "status": "green",
+      "counts": {
+        "blocker": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    "TEST": {
+      "score": 100,
+      "weight": 0.26,
+      "status": "green",
+      "counts": {
+        "blocker": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    "SEC": {
+      "score": 100,
+      "weight": 0.16,
+      "status": "green",
+      "counts": {
+        "blocker": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    "DESIGN": {
+      "score": 100,
+      "weight": 0,
+      "status": "skipped",
+      "counts": {
+        "blocker": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    "UX_A11Y": {
+      "score": 100,
+      "weight": 0,
+      "status": "skipped",
+      "counts": {
+        "blocker": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    "PERF": {
+      "score": 100,
+      "weight": 0,
+      "status": "skipped",
+      "counts": {
+        "blocker": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    "SEO": {
+      "score": 100,
+      "weight": 0,
+      "status": "skipped",
+      "counts": {
+        "blocker": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    "OPS": {
+      "score": 100,
+      "weight": 0.11,
+      "status": "green",
+      "counts": {
+        "blocker": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    "TELEMETRY": {
+      "score": 100,
+      "weight": 0,
+      "status": "skipped",
+      "counts": {
+        "blocker": 0,
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      }
+    }
+  },
+  "findings": [],
+  "repairQueue": [],
+  "durationMs": 38381
+}
