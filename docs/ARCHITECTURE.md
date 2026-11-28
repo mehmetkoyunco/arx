@@ -28,6 +28,7 @@ flowchart TD
 | `@arx/adapters` | [packages/adapters](../packages/adapters) | Stack, package-manager, and AI tool detection; idempotent template generators with `<!-- ARX:START/END -->` merged blocks. | `@arx/contracts` |
 | `@arx/mcp` | [packages/mcp](../packages/mcp) | Local stdio JSON-RPC 2.0 MCP server (`arx_run_gate`, `arx_get_memory`, `arx_record_decision`, `arx_scorecard_summary`). | `@arx/contracts`, `@arx/core`, `@arx/collectors-core`, `@arx/adapters` |
 | `@arx/github-action` | [packages/github-action](../packages/github-action) | GitHub Actions PR quality gate, Traffic Light PR comment upsert, and Verified by Arx badge. | `@arx/contracts`, `@arx/core`, `@arx/collectors-core`, `@arx/collectors-browser`, `@arx/collectors-pro`, `@arx/adapters` |
+| `@arx/studio` | [apps/studio](../apps/studio) | Wave 4 Arx Studio Local zero-jargon Traffic Light cockpit (`arx ui`), 10-axis radar, 5-question interview wizard, and multi-device preview. | `@arx/contracts`, `@arx/core`, `@arx/collectors-core`, `@arx/collectors-browser`, `@arx/collectors-pro`, `@arx/adapters` |
 | `@arx/cli` | [packages/cli](../packages/cli) | Fast-startup thin CLI (`arx init/check/audit/fix/report/doctor/update/mcp`), flag parsing, Traffic Light output, and deterministic exit codes (`0\|1\|2\|3`). | `@arx/contracts`, `@arx/core`, `@arx/collectors-core`, `@arx/adapters`, `@arx/mcp` |
 
 ## 3. Core Execution Flows

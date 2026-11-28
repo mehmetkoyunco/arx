@@ -11,6 +11,7 @@
       "@arx/adapters": ["./packages/adapters/src/index.ts"],
       "@arx/mcp": ["./packages/mcp/src/index.ts"],
       "@arx/github-action": ["./packages/github-action/src/index.ts"],
+      "@arx/studio": ["./apps/studio/src/index.ts"],
       "@arx/cli": ["./packages/cli/src/index.ts"]
     }
   },
@@ -20,6 +21,9 @@
     "packages/*/src/**/*.ts",
     "packages/*/test/**/*.ts",
     "packages/*/tsup.config.ts",
+    "apps/*/src/**/*.ts",
+    "apps/*/test/**/*.ts",
+    "apps/*/tsup.config.ts",
     "tests/integration/**/*.ts"
   ],
   "exclude": ["node_modules", "**/dist/**", "tests/fixtures"]

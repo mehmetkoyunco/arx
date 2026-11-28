@@ -19,6 +19,7 @@ export type CliCommand =
   | "doctor"
   | "update"
   | "mcp"
+  | "ui"
   | "help"
   | "version";
 
@@ -41,6 +42,7 @@ export interface ParsedCliArgs {
   readonly format?: ReportFormat;
   readonly out?: string;
   readonly url?: string;
+  readonly port?: number;
 }
 
 export class CliUsageError extends Error {
@@ -59,6 +61,7 @@ const VALID_COMMANDS = new Set<string>([
   "doctor",
   "update",
   "mcp",
+  "ui",
   "help",
 ]);
 
@@ -149,6 +152,7 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
   let format: ReportFormat | undefined;
   let out: string | undefined;
   let url: string | undefined;
+  let port: number | undefined;
 
   for (let i = 1; i < argv.length; i += 1) {
     const token = argv[i];
@@ -249,6 +253,22 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
         i = res.nextIndex;
         break;
       }
+      case "--port": {
+        const res = readNextValue(argv, i, "--port");
+        const parsedPort = Number(res.value);
+        if (
+          !Number.isInteger(parsedPort) ||
+          parsedPort < 0 ||
+          parsedPort > 65535
+        ) {
+          throw new CliUsageError(
+            `Invalid port "${res.value}". Expected an integer between 0 and 65535.`,
+          );
+        }
+        port = parsedPort;
+        i = res.nextIndex;
+        break;
+      }
       default:
         throw new CliUsageError(`Unknown option "${token}".`);
     }
@@ -271,6 +291,7 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
     ...(format ? { format } : {}),
     ...(out ? { out } : {}),
     ...(url ? { url } : {}),
+    ...(port !== undefined ? { port } : {}),
   };
 }
 
@@ -289,6 +310,7 @@ export function renderHelpText(): string {
     "  doctor     Diagnose environment, docs budgets, hooks, and manifest health",
     "  update     Hash-protected update of Arx-managed rules (never overwrites docs/)",
     "  mcp        Start local stdio MCP server for AI coding agents",
+    "  ui         Launch Arx Studio Local zero-jargon Traffic Light cockpit",
     "",
     "Global Options:",
     "  --json                 Output structured JSON",

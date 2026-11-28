@@ -186,6 +186,30 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@22.20.7)(vite@7.3.8(@types/node@22.20.7))
 
+  apps/studio:
+    dependencies:
+      '@arx/adapters':
+        specifier: workspace:*
+        version: link:../../packages/adapters
+      '@arx/collectors-browser':
+        specifier: workspace:*
+        version: link:../../packages/collectors-browser
+      '@arx/collectors-core':
+        specifier: workspace:*
+        version: link:../../packages/collectors-core
+      '@arx/collectors-pro':
+        specifier: workspace:*
+        version: link:../../packages/collectors-pro
+      '@arx/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@arx/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
   packages/adapters:
     dependencies:
       '@arx/contracts':
@@ -215,6 +239,9 @@ importers:
       '@arx/mcp':
         specifier: workspace:*
         version: link:../mcp
+      '@arx/studio':
+        specifier: workspace:*
+        version: link:../../apps/studio
 
   packages/collectors-browser:
     dependencies:

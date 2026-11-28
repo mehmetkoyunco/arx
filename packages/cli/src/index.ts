@@ -4,6 +4,7 @@ import { createProCollectors } from "@arx/collectors-pro";
 import { ARX_SCHEMA_VERSION, ARX_VERSION, EXIT_CODES } from "@arx/contracts";
 import { ArxConfigError } from "@arx/core";
 import { runStdioMcpServer } from "@arx/mcp";
+import { startStudioServer } from "@arx/studio";
 import { CliUsageError, parseCliArgs, renderHelpText } from "./args.js";
 import { runCheckOrAuditCommand } from "./commands/check-audit.js";
 import { runFixCommand } from "./commands/fix.js";
@@ -69,6 +70,22 @@ export async function runCli(
           ],
         });
         return EXIT_CODES.GREEN;
+      case "ui": {
+        const handle = await startStudioServer({
+          rootDir,
+          ...(args.port !== undefined ? { port: args.port } : {}),
+        });
+        io.stdout(`🟢 Arx Studio Local running at ${handle.url}`);
+        io.stdout("Press Ctrl+C to stop.");
+        await new Promise<void>((resolve) => {
+          const shutdown = () => {
+            void handle.close().finally(resolve);
+          };
+          process.once("SIGINT", shutdown);
+          process.once("SIGTERM", shutdown);
+        });
+        return EXIT_CODES.GREEN;
+      }
     }
   } catch (error) {
     if (error instanceof CliUsageError || error instanceof ArxConfigError) {

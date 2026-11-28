@@ -24,13 +24,14 @@ npx arx check
 # 3. Apply safe, deterministic auto-fixes (format, .gitignore .env guard, .env.example sync)
 npx arx fix --safe
 
-# 4. Generate a shareable Production Readiness report
-npx arx report --format html --out arx-report.html
+# 4. Generate a shareable report or printable Production Certificate
+npx arx report --format certificate --out arx-certificate.html
 
-# 5. Diagnose harness health, safely upgrade rules, or start local MCP server
+# 5. Diagnose harness health, safely upgrade rules, start MCP server, or launch Arx Studio Local
 npx arx doctor
 npx arx update
 npx arx mcp
+npx arx ui
 ```
 
 ## CLI Exit Codes
@@ -50,9 +51,12 @@ npx arx mcp
 | `@arx/core` | Capped-penalty scoring, Hard Gate, repair tracker, SHA-256 upgrader, orchestrator |
 | `@arx/collectors-core` | T1/T2 collectors (`CODE`, `ARCH`, `TEST`, `SEC`-Free, `OPS`) |
 | `@arx/collectors-browser` | Optional Wave 2 collectors (`DESIGN`, `UX_A11Y`, `PERF`, `SEO`) with Playwright/Axe probe |
+| `@arx/collectors-pro` | Wave 3 deep security (`SEC-04/05/07/10`), ops (`OPS-05/06`), and `TELEMETRY` trend collectors |
 | `@arx/adapters` | Stack/agent detection and idempotent template generators |
 | `@arx/mcp` | Local stdio MCP server (`arx_run_gate`, `arx_get_memory`, `arx_record_decision`, `arx_scorecard_summary`) |
-| `@arx/cli` | Thin `arx` CLI (`init`, `check`, `audit`, `fix`, `report`, `doctor`, `update`, `mcp`) |
+| `@arx/github-action` | GitHub PR quality gate, Traffic Light PR comment upsert, and Verified by Arx badge |
+| `@arx/studio` (`apps/studio`) | Wave 4 Arx Studio Local zero-jargon Traffic Light cockpit (`arx ui`) |
+| `@arx/cli` | Thin `arx` CLI (`init`, `check`, `audit`, `fix`, `report`, `doctor`, `update`, `mcp`, `ui`) |
 
 ## Development Verification
 

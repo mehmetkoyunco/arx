@@ -106,6 +106,20 @@ All significant architectural, tooling, schema, and trade-off decisions are reco
 - **Consequences:**
   - Zero external runtime bloat, offline-deterministic security gating, and instant print/PDF agency certificates across all platforms.
 
+---
+
+## ADR-008: Zero-Dependency Local Loopback Architecture for Arx Studio Local (`apps/studio`)
+
+- **Date:** 2026-11-28
+- **Status:** Accepted
+- **Context:** Wave 4 (`Arx Studio Local` via `arx ui`) must present a zero-jargon Traffic Light cockpit, 4 executive gauges, 10-axis health radar, 5-question interview wizard, multi-device preview, and release certificate powered directly by `@arx/core` with zero server hosting cost and zero duplication of business logic.
+- **Decision:**
+  - Build `@arx/studio` (`apps/studio`) as a lightweight Node.js loopback HTTP server (`127.0.0.1` only) serving an offline self-contained interactive cockpit UI + typed JSON endpoints (`/api/state`, `/api/check`, `/api/interview`, `/api/certificate`).
+  - Re-use `@arx/core`, `@arx/adapters`, and all collectors directly without duplicating scoring or file-ownership logic.
+- **Consequences:**
+  - Instant startup (`< 100ms`), zero external CDN or frontend framework bloat, strict local-first security (`127.0.0.1` binding + security headers), and straightforward future wrapping in Tauri or Arx Cloud.
+
+
 
 
 

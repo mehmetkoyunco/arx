@@ -33,6 +33,7 @@
     "@arx/collectors-pro": "workspace:*",
     "@arx/contracts": "workspace:*",
     "@arx/core": "workspace:*",
-    "@arx/mcp": "workspace:*"
+    "@arx/mcp": "workspace:*",
+    "@arx/studio": "workspace:*"
   }
 }
