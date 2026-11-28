@@ -11,7 +11,7 @@ This document describes the deterministic, provenance-backed release workflow fo
      2. Grant **Read and write** access to the `@arx-hq` organization packages and enable **Bypass two-factor authentication (2FA)** for automation.
      3. In GitHub → **Settings → Secrets and variables → Actions → New repository secret**, add **`NPM_TOKEN`**.
    - **Optional Passwordless Upgrade (npm OIDC Trusted Publishing):**
-     1. After the initial packages exist on npm, configure Trusted Publishing on each package for `MehmetKoyun0/arx` and workflow `release.yml`.
+     1. After the initial packages exist on npm, configure Trusted Publishing on each package for `mehmetkoyunco/arx` and workflow `release.yml`.
      2. Set GitHub Actions repository variable `NPM_TRUSTED_PUBLISHING=true` and remove `NPM_TOKEN`.
 
 ## 2. Cutting a New Release

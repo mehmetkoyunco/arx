@@ -50,13 +50,13 @@
     "static-analysis"
   ],
   "author": "Arx Contributors",
-  "homepage": "https://github.com/MehmetKoyun0/arx#readme",
+  "homepage": "https://github.com/mehmetkoyunco/arx#readme",
   "bugs": {
-    "url": "https://github.com/MehmetKoyun0/arx/issues"
+    "url": "https://github.com/mehmetkoyunco/arx/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MehmetKoyun0/arx.git",
+    "url": "git+https://github.com/mehmetkoyunco/arx.git",
     "directory": "packages/mcp"
   }
 }

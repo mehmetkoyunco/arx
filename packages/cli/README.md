@@ -42,9 +42,9 @@ arx check
 
 ## Links
 
-- GitHub Repository: https://github.com/MehmetKoyun0/arx
-- Releases: https://github.com/MehmetKoyun0/arx/releases
-- Security Policy: https://github.com/MehmetKoyun0/arx/blob/main/SECURITY.md
+- GitHub Repository: https://github.com/mehmetkoyunco/arx
+- Releases: https://github.com/mehmetkoyunco/arx/releases
+- Security Policy: https://github.com/mehmetkoyunco/arx/blob/main/SECURITY.md
 
 ## License
 

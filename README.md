@@ -1,7 +1,7 @@
 # Arx
 
-[![CI](https://github.com/MehmetKoyun0/arx/actions/workflows/ci.yml/badge.svg)](https://github.com/MehmetKoyun0/arx/actions/workflows/ci.yml)
-[![Release](https://github.com/MehmetKoyun0/arx/actions/workflows/release.yml/badge.svg)](https://github.com/MehmetKoyun0/arx/actions/workflows/release.yml)
+[![CI](https://github.com/mehmetkoyunco/arx/actions/workflows/ci.yml/badge.svg)](https://github.com/mehmetkoyunco/arx/actions/workflows/ci.yml)
+[![Release](https://github.com/mehmetkoyunco/arx/actions/workflows/release.yml/badge.svg)](https://github.com/mehmetkoyunco/arx/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
 > **360-degree deterministic software quality, security, and production-readiness harness for AI-assisted and human engineering teams.**

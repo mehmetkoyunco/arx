@@ -4,9 +4,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { gunzipSync } from "node:zlib";
 
-export const REPO_GIT_URL = "git+https://github.com/MehmetKoyun0/arx.git";
-export const REPO_HOMEPAGE = "https://github.com/MehmetKoyun0/arx#readme";
-export const REPO_BUGS_URL = "https://github.com/MehmetKoyun0/arx/issues";
+export const REPO_GIT_URL = "git+https://github.com/mehmetkoyunco/arx.git";
+export const REPO_HOMEPAGE = "https://github.com/mehmetkoyunco/arx#readme";
+export const REPO_BUGS_URL = "https://github.com/mehmetkoyunco/arx/issues";
 
 export const WORKSPACE_PACKAGE_DIRS = [
   "packages/contracts",
