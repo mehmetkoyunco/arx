@@ -1,4 +1,4 @@
-import { ARX_SCHEMA_VERSION, type CollectorPlugin } from "@arx/contracts";
+import { ARX_SCHEMA_VERSION, type CollectorPlugin } from "@arx-hq/contracts";
 import { createArchCircularCollector } from "./collectors/arch-circular.js";
 import { createArchDocLintCollector } from "./collectors/arch-doc-lint.js";
 import { createCodeDeadCollector } from "./collectors/code-dead.js";

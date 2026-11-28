@@ -10,7 +10,7 @@ import {
   runStdioMcpServer,
 } from "../src/index.js";
 
-describe("@arx/mcp local stdio MCP server", () => {
+describe("@arx-hq/mcp local stdio MCP server", () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {

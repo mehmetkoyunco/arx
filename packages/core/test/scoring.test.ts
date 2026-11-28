@@ -4,7 +4,7 @@ import {
   type MetricFinding,
   type Pillar,
   type Severity,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { describe, expect, it } from "vitest";
 import {
   buildRepairQueue,
@@ -41,7 +41,7 @@ function makeFinding(
   };
 }
 
-describe("@arx/core scoring & Hard Gate engine", () => {
+describe("@arx-hq/core scoring & Hard Gate engine", () => {
   it("caps 50 low findings at -10 penalty while 1 blocker vetoes the release", () => {
     const fiftyLows = Array.from({ length: 50 }, (_, idx) =>
       makeFinding(idx, { pillar: "CODE", severity: "low" }),

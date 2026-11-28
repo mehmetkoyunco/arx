@@ -1,10 +1,10 @@
 import path from "node:path";
-import { createBrowserCollectors } from "@arx/collectors-browser";
-import { createProCollectors } from "@arx/collectors-pro";
-import { ARX_SCHEMA_VERSION, ARX_VERSION, EXIT_CODES } from "@arx/contracts";
-import { ArxConfigError } from "@arx/core";
-import { runStdioMcpServer } from "@arx/mcp";
-import { startStudioServer } from "@arx/studio";
+import { createBrowserCollectors } from "@arx-hq/collectors-browser";
+import { createProCollectors } from "@arx-hq/collectors-pro";
+import { ARX_SCHEMA_VERSION, ARX_VERSION, EXIT_CODES } from "@arx-hq/contracts";
+import { ArxConfigError } from "@arx-hq/core";
+import { runStdioMcpServer } from "@arx-hq/mcp";
+import { startStudioServer } from "@arx-hq/studio";
 import { CliUsageError, parseCliArgs, renderHelpText } from "./args.js";
 import { runCheckOrAuditCommand } from "./commands/check-audit.js";
 import { runFixCommand } from "./commands/fix.js";

@@ -6,7 +6,7 @@ import {
   type ArxConfig,
   type ArxConfigInput,
   ArxConfigSchema,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 
 export class ArxConfigError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {

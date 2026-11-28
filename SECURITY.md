@@ -18,7 +18,7 @@
 Please do **not** open public GitHub issues for security vulnerabilities.
 
 Instead, report privately via GitHub Security Advisories for this repository with:
-- Affected package (`@arx/*`) and version
+- Affected package (`@arx-hq/*`) and version
 - Minimal reproduction steps or fixture
 - Impact assessment
 

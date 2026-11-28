@@ -7,31 +7,34 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   resolve: {
     alias: {
-      "@arx/contracts": path.resolve(
+      "@arx-hq/contracts": path.resolve(
         rootDir,
         "packages/contracts/src/index.ts",
       ),
-      "@arx/core": path.resolve(rootDir, "packages/core/src/index.ts"),
-      "@arx/collectors-core": path.resolve(
+      "@arx-hq/core": path.resolve(rootDir, "packages/core/src/index.ts"),
+      "@arx-hq/collectors-core": path.resolve(
         rootDir,
         "packages/collectors-core/src/index.ts",
       ),
-      "@arx/collectors-browser": path.resolve(
+      "@arx-hq/collectors-browser": path.resolve(
         rootDir,
         "packages/collectors-browser/src/index.ts",
       ),
-      "@arx/collectors-pro": path.resolve(
+      "@arx-hq/collectors-pro": path.resolve(
         rootDir,
         "packages/collectors-pro/src/index.ts",
       ),
-      "@arx/adapters": path.resolve(rootDir, "packages/adapters/src/index.ts"),
-      "@arx/mcp": path.resolve(rootDir, "packages/mcp/src/index.ts"),
-      "@arx/github-action": path.resolve(
+      "@arx-hq/adapters": path.resolve(
+        rootDir,
+        "packages/adapters/src/index.ts",
+      ),
+      "@arx-hq/mcp": path.resolve(rootDir, "packages/mcp/src/index.ts"),
+      "@arx-hq/github-action": path.resolve(
         rootDir,
         "packages/github-action/src/index.ts",
       ),
-      "@arx/studio": path.resolve(rootDir, "apps/studio/src/index.ts"),
-      "@arx/cli": path.resolve(rootDir, "packages/cli/src/index.ts"),
+      "@arx-hq/studio": path.resolve(rootDir, "apps/studio/src/index.ts"),
+      "@arx-hq/cli": path.resolve(rootDir, "packages/cli/src/index.ts"),
     },
   },
   test: {

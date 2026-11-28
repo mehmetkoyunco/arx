@@ -23,24 +23,24 @@ describe("npm release pipeline utilities", () => {
     expect(computeDistTag("1.0.0")).toBe("latest");
   });
 
-  it("orders all 10 workspace packages topologically with @arx/contracts first and @arx/cli last", async () => {
+  it("orders all 10 workspace packages topologically with @arx-hq/contracts first and @arx-hq/cli last", async () => {
     const packages = await loadWorkspacePackages(REPO_ROOT);
     const ordered = resolveTopologicalOrder(packages);
     const names = ordered.map((pkg) => pkg.name);
 
     expect(names).toHaveLength(10);
-    expect(names[0]).toBe("@arx/contracts");
-    expect(names.indexOf("@arx/core")).toBeGreaterThan(
-      names.indexOf("@arx/contracts"),
+    expect(names[0]).toBe("@arx-hq/contracts");
+    expect(names.indexOf("@arx-hq/core")).toBeGreaterThan(
+      names.indexOf("@arx-hq/contracts"),
     );
-    expect(names.indexOf("@arx/cli")).toBeGreaterThan(
-      names.indexOf("@arx/core"),
+    expect(names.indexOf("@arx-hq/cli")).toBeGreaterThan(
+      names.indexOf("@arx-hq/core"),
     );
-    expect(names.indexOf("@arx/cli")).toBeGreaterThan(
-      names.indexOf("@arx/studio"),
+    expect(names.indexOf("@arx-hq/cli")).toBeGreaterThan(
+      names.indexOf("@arx-hq/studio"),
     );
-    expect(names.indexOf("@arx/cli")).toBeGreaterThan(
-      names.indexOf("@arx/mcp"),
+    expect(names.indexOf("@arx-hq/cli")).toBeGreaterThan(
+      names.indexOf("@arx-hq/mcp"),
     );
   });
 
@@ -50,24 +50,24 @@ describe("npm release pipeline utilities", () => {
         dir: "packages/a",
         absDir: "/a",
         pkgPath: "/a/package.json",
-        name: "@arx/a",
+        name: "@arx-hq/a",
         version: "1.0.0",
         manifest: {
-          name: "@arx/a",
+          name: "@arx-hq/a",
           version: "1.0.0",
-          dependencies: { "@arx/b": "workspace:*" },
+          dependencies: { "@arx-hq/b": "workspace:*" },
         },
       },
       {
         dir: "packages/b",
         absDir: "/b",
         pkgPath: "/b/package.json",
-        name: "@arx/b",
+        name: "@arx-hq/b",
         version: "1.0.0",
         manifest: {
-          name: "@arx/b",
+          name: "@arx-hq/b",
           version: "1.0.0",
-          dependencies: { "@arx/a": "workspace:*" },
+          dependencies: { "@arx-hq/a": "workspace:*" },
         },
       },
     ];

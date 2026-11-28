@@ -1,5 +1,8 @@
 import path from "node:path";
-import { type CollectorPlugin, createFindingFingerprint } from "@arx/contracts";
+import {
+  type CollectorPlugin,
+  createFindingFingerprint,
+} from "@arx-hq/contracts";
 import { getPackageManagerRunArgs, runExternalCommand } from "../utils/exec.js";
 import { readPackageJson } from "../utils/files.js";
 

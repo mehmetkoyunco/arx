@@ -1,4 +1,4 @@
-import { ARX_SCHEMA_VERSION, type CollectorPlugin } from "@arx/contracts";
+import { ARX_SCHEMA_VERSION, type CollectorPlugin } from "@arx-hq/contracts";
 import { createOpsLicenseCollector } from "./collectors/ops-license.js";
 import { createOpsMigrationSafetyCollector } from "./collectors/ops-migration-safety.js";
 import { createSecPiiLogCollector } from "./collectors/sec-pii-log.js";

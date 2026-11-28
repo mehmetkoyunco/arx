@@ -1,4 +1,4 @@
-# @arx/collectors-pro
+# @arx-hq/collectors-pro
 
 > Part of the [Arx](https://github.com/MehmetKoyun0/arx) 360-degree deterministic software quality, security, and production-readiness harness.
 
@@ -7,19 +7,19 @@ Wave 3 Vibe-Code AST security (`SEC-04/05/07/10`), license & SQL migration ops (
 ## Installation
 
 ```bash
-npm install @arx/collectors-pro
+npm install @arx-hq/collectors-pro
 ```
 
 ## Usage
 
 ```ts
-import { createProCollectors } from "@arx/collectors-pro";
+import { createProCollectors } from "@arx-hq/collectors-pro";
 ```
 
 ## Documentation & Source
 
 - Repository: https://github.com/MehmetKoyun0/arx
-- CLI Quick Start: `npx @arx/cli init --profile saas-web && npx @arx/cli check`
+- CLI Quick Start: `npx @arx-hq/cli init --profile saas-web && npx @arx-hq/cli check`
 
 ## License
 

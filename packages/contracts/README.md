@@ -1,4 +1,4 @@
-# @arx/contracts
+# @arx-hq/contracts
 
 > Part of the [Arx](https://github.com/MehmetKoyun0/arx) 360-degree deterministic software quality, security, and production-readiness harness.
 
@@ -7,19 +7,19 @@ Shared Zod schemas, domain contracts, `CollectorPlugin`, `defineArxConfig()`, fi
 ## Installation
 
 ```bash
-npm install @arx/contracts
+npm install @arx-hq/contracts
 ```
 
 ## Usage
 
 ```ts
-import { defineArxConfig, ScorecardSnapshotSchema } from "@arx/contracts";
+import { defineArxConfig, ScorecardSnapshotSchema } from "@arx-hq/contracts";
 ```
 
 ## Documentation & Source
 
 - Repository: https://github.com/MehmetKoyun0/arx
-- CLI Quick Start: `npx @arx/cli init --profile saas-web && npx @arx/cli check`
+- CLI Quick Start: `npx @arx-hq/cli init --profile saas-web && npx @arx-hq/cli check`
 
 ## License
 

@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { defineArxConfig } from "@arx/contracts";
+import { defineArxConfig } from "@arx-hq/contracts";
 import { describe, expect, it } from "vitest";
 import { scanPerfAstPatterns } from "../src/collectors/perf-ast.js";
 import { evaluateCwvProbe } from "../src/collectors/perf-cwv.js";
@@ -10,7 +10,7 @@ import {
 } from "../src/collectors/seo-audit.js";
 import { crawlInternalLinks } from "../src/collectors/ux-browser.js";
 
-describe("@arx/collectors-browser PERF & SEO collectors", () => {
+describe("@arx-hq/collectors-browser PERF & SEO collectors", () => {
   it("PERF-04 & PERF-05 detect N+1 loops, unbounded findMany, and uncleaned timers/listeners", () => {
     const clean = [
       "export async function load(db: { user: { findMany: (o: { take: number }) => Promise<unknown[]> } }) {",

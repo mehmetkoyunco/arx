@@ -1,5 +1,5 @@
 {
-  "name": "@arx/contracts",
+  "name": "@arx-hq/contracts",
   "version": "0.4.0-alpha.0",
   "description": "Shared Zod schemas, domain contracts, and configuration helpers for Arx",
   "license": "MIT",
@@ -8,7 +8,7 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "@arx/source": "./src/index.ts",
+      "@arx-hq/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }

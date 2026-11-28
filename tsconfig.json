@@ -3,16 +3,18 @@
   "compilerOptions": {
     "noEmit": true,
     "paths": {
-      "@arx/contracts": ["./packages/contracts/src/index.ts"],
-      "@arx/core": ["./packages/core/src/index.ts"],
-      "@arx/collectors-core": ["./packages/collectors-core/src/index.ts"],
-      "@arx/collectors-browser": ["./packages/collectors-browser/src/index.ts"],
-      "@arx/collectors-pro": ["./packages/collectors-pro/src/index.ts"],
-      "@arx/adapters": ["./packages/adapters/src/index.ts"],
-      "@arx/mcp": ["./packages/mcp/src/index.ts"],
-      "@arx/github-action": ["./packages/github-action/src/index.ts"],
-      "@arx/studio": ["./apps/studio/src/index.ts"],
-      "@arx/cli": ["./packages/cli/src/index.ts"]
+      "@arx-hq/contracts": ["./packages/contracts/src/index.ts"],
+      "@arx-hq/core": ["./packages/core/src/index.ts"],
+      "@arx-hq/collectors-core": ["./packages/collectors-core/src/index.ts"],
+      "@arx-hq/collectors-browser": [
+        "./packages/collectors-browser/src/index.ts"
+      ],
+      "@arx-hq/collectors-pro": ["./packages/collectors-pro/src/index.ts"],
+      "@arx-hq/adapters": ["./packages/adapters/src/index.ts"],
+      "@arx-hq/mcp": ["./packages/mcp/src/index.ts"],
+      "@arx-hq/github-action": ["./packages/github-action/src/index.ts"],
+      "@arx-hq/studio": ["./apps/studio/src/index.ts"],
+      "@arx-hq/cli": ["./packages/cli/src/index.ts"]
     }
   },
   "include": [

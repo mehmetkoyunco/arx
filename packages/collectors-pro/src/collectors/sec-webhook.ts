@@ -4,7 +4,7 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
   type MetricFinding,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { isSuppressedAtLine, TS_JS_EXT, walkFiles } from "../utils/walk.js";
 
 const WEBHOOK_FILE_REGEX = /(?:^|\/)webhooks?(?:\/|\.|[-_])/i;

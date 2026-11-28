@@ -8,7 +8,7 @@ import {
   type Profile,
   TIERS,
   type Tier,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 
 export type CliCommand =
   | "init"

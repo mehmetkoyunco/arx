@@ -20,19 +20,19 @@ AI coding agents accelerate code generation dramatically, but verification, arch
 ### Sequential Delivery Steps
 - **Step 0 — Constitution & Memory:** Establish `AGENTS.md`, `CLAUDE.md`, and `docs/*` before writing source code.
 - **Step 1 — Monorepo & CI Skeleton:** `pnpm` workspace, strict ESM TypeScript, Biome, Vitest, tsup, 5 Wave 1 packages, 3-OS GitHub Actions CI matrix.
-- **Step 2 — `@arx/contracts`:** Shared Zod schemas (`MetricFinding`, `ScorecardSnapshot`, `ArxConfig`, `Manifest`), `CollectorPlugin` contract, and `defineArxConfig()`.
-- **Step 3 — `@arx/core`:** Capped-penalty scoring & Hard Gate engine, bounded repair state tracker, SHA-256 manifest upgrader, tiered orchestrator, and `.arx/` state persistence.
-- **Step 4 — `@arx/collectors-core`:** Wave 1 T1/T2 collectors for `CODE`, `ARCH`, `TEST`, `SEC`-Free, and basic `OPS`.
-- **Step 5 — `@arx/adapters`:** Stack/tool detector and idempotent generators for `AGENTS.md`, `CLAUDE.md`, `.claude/*`, `.cursor/rules/*`, `.codex/config.toml`, `docs/*`, and `.github/workflows/ci.yml`.
-- **Step 6 — `@arx/cli`:** Thin `arx` CLI (`init`, `check`, `audit`, `report`, `doctor`, `update`) with deterministic exit codes (`0`, `1`, `2`, `3`) and Traffic Light terminal output.
+- **Step 2 — `@arx-hq/contracts`:** Shared Zod schemas (`MetricFinding`, `ScorecardSnapshot`, `ArxConfig`, `Manifest`), `CollectorPlugin` contract, and `defineArxConfig()`.
+- **Step 3 — `@arx-hq/core`:** Capped-penalty scoring & Hard Gate engine, bounded repair state tracker, SHA-256 manifest upgrader, tiered orchestrator, and `.arx/` state persistence.
+- **Step 4 — `@arx-hq/collectors-core`:** Wave 1 T1/T2 collectors for `CODE`, `ARCH`, `TEST`, `SEC`-Free, and basic `OPS`.
+- **Step 5 — `@arx-hq/adapters`:** Stack/tool detector and idempotent generators for `AGENTS.md`, `CLAUDE.md`, `.claude/*`, `.cursor/rules/*`, `.codex/config.toml`, `docs/*`, and `.github/workflows/ci.yml`.
+- **Step 6 — `@arx-hq/cli`:** Thin `arx` CLI (`init`, `check`, `audit`, `report`, `doctor`, `update`) with deterministic exit codes (`0`, `1`, `2`, `3`) and Traffic Light terminal output.
 - **Step 7 — Fixtures & Bootstrap Self-Dogfooding:** Integration tests on clean & intentionally broken fixtures, safe `arx update` verification, and running `arx check` on this repository root with `0 Blocker` GREEN status.
 
 ## 3. Explicit Wave 1 Non-Goals
 
 Do **not** implement any of the following during Wave 1:
-- Browser-based collectors (Playwright, Lighthouse, Axe — Wave 2 `@arx/collectors-browser`)
-- Local stdio MCP server (Wave 2 `@arx/mcp`)
-- Pro AST security pack, Polar.sh licensing, or PDF certification (Wave 3 `@arx/collectors-pro`)
+- Browser-based collectors (Playwright, Lighthouse, Axe — Wave 2 `@arx-hq/collectors-browser`)
+- Local stdio MCP server (Wave 2 `@arx-hq/mcp`)
+- Pro AST security pack, Polar.sh licensing, or PDF certification (Wave 3 `@arx-hq/collectors-pro`)
 - Arx Studio UI, Tauri desktop app, or Arx Cloud sandbox (Waves 4–5)
 - Python, Go, or Flutter collector implementations (only the stack-agnostic `CollectorPlugin` contract is defined now)
 

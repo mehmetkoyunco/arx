@@ -188,22 +188,22 @@ importers:
 
   apps/studio:
     dependencies:
-      '@arx/adapters':
+      '@arx-hq/adapters':
         specifier: workspace:*
         version: link:../../packages/adapters
-      '@arx/collectors-browser':
+      '@arx-hq/collectors-browser':
         specifier: workspace:*
         version: link:../../packages/collectors-browser
-      '@arx/collectors-core':
+      '@arx-hq/collectors-core':
         specifier: workspace:*
         version: link:../../packages/collectors-core
-      '@arx/collectors-pro':
+      '@arx-hq/collectors-pro':
         specifier: workspace:*
         version: link:../../packages/collectors-pro
-      '@arx/contracts':
+      '@arx-hq/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@arx/core':
+      '@arx-hq/core':
         specifier: workspace:*
         version: link:../../packages/core
       zod:
@@ -212,40 +212,40 @@ importers:
 
   packages/adapters:
     dependencies:
-      '@arx/contracts':
+      '@arx-hq/contracts':
         specifier: workspace:*
         version: link:../contracts
 
   packages/cli:
     dependencies:
-      '@arx/adapters':
+      '@arx-hq/adapters':
         specifier: workspace:*
         version: link:../adapters
-      '@arx/collectors-browser':
+      '@arx-hq/collectors-browser':
         specifier: workspace:*
         version: link:../collectors-browser
-      '@arx/collectors-core':
+      '@arx-hq/collectors-core':
         specifier: workspace:*
         version: link:../collectors-core
-      '@arx/collectors-pro':
+      '@arx-hq/collectors-pro':
         specifier: workspace:*
         version: link:../collectors-pro
-      '@arx/contracts':
+      '@arx-hq/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@arx/core':
+      '@arx-hq/core':
         specifier: workspace:*
         version: link:../core
-      '@arx/mcp':
+      '@arx-hq/mcp':
         specifier: workspace:*
         version: link:../mcp
-      '@arx/studio':
+      '@arx-hq/studio':
         specifier: workspace:*
         version: link:../../apps/studio
 
   packages/collectors-browser:
     dependencies:
-      '@arx/contracts':
+      '@arx-hq/contracts':
         specifier: workspace:*
         version: link:../contracts
       typescript:
@@ -254,7 +254,7 @@ importers:
 
   packages/collectors-core:
     dependencies:
-      '@arx/contracts':
+      '@arx-hq/contracts':
         specifier: workspace:*
         version: link:../contracts
       execa:
@@ -266,7 +266,7 @@ importers:
 
   packages/collectors-pro:
     dependencies:
-      '@arx/contracts':
+      '@arx-hq/contracts':
         specifier: workspace:*
         version: link:../contracts
       typescript:
@@ -281,43 +281,43 @@ importers:
 
   packages/core:
     dependencies:
-      '@arx/contracts':
+      '@arx-hq/contracts':
         specifier: workspace:*
         version: link:../contracts
 
   packages/github-action:
     dependencies:
-      '@arx/adapters':
+      '@arx-hq/adapters':
         specifier: workspace:*
         version: link:../adapters
-      '@arx/collectors-browser':
+      '@arx-hq/collectors-browser':
         specifier: workspace:*
         version: link:../collectors-browser
-      '@arx/collectors-core':
+      '@arx-hq/collectors-core':
         specifier: workspace:*
         version: link:../collectors-core
-      '@arx/collectors-pro':
+      '@arx-hq/collectors-pro':
         specifier: workspace:*
         version: link:../collectors-pro
-      '@arx/contracts':
+      '@arx-hq/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@arx/core':
+      '@arx-hq/core':
         specifier: workspace:*
         version: link:../core
 
   packages/mcp:
     dependencies:
-      '@arx/adapters':
+      '@arx-hq/adapters':
         specifier: workspace:*
         version: link:../adapters
-      '@arx/collectors-core':
+      '@arx-hq/collectors-core':
         specifier: workspace:*
         version: link:../collectors-core
-      '@arx/contracts':
+      '@arx-hq/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@arx/core':
+      '@arx-hq/core':
         specifier: workspace:*
         version: link:../core
       zod:

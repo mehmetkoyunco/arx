@@ -1,8 +1,8 @@
 import { appendFile } from "node:fs/promises";
-import { detectEnvironment } from "@arx/adapters";
-import { createBrowserCollectors } from "@arx/collectors-browser";
-import { createCoreCollectors } from "@arx/collectors-core";
-import { createProCollectors } from "@arx/collectors-pro";
+import { detectEnvironment } from "@arx-hq/adapters";
+import { createBrowserCollectors } from "@arx-hq/collectors-browser";
+import { createCoreCollectors } from "@arx-hq/collectors-core";
+import { createProCollectors } from "@arx-hq/collectors-pro";
 import {
   ARX_SCHEMA_VERSION,
   type ExitCode,
@@ -10,8 +10,8 @@ import {
   type Profile,
   type ScorecardSnapshot,
   type Tier,
-} from "@arx/contracts";
-import { loadArxConfig, runOrchestrator } from "@arx/core";
+} from "@arx-hq/contracts";
+import { loadArxConfig, runOrchestrator } from "@arx-hq/core";
 import { formatPrComment, upsertPrComment } from "./pr-comment.js";
 
 export const GITHUB_ACTION_SCHEMA_VERSION = ARX_SCHEMA_VERSION;

@@ -1,4 +1,4 @@
-import { ARX_PATHS, type MaturityMode, type Profile } from "@arx/contracts";
+import { ARX_PATHS, type MaturityMode, type Profile } from "@arx-hq/contracts";
 import type { AdapterArtifact, DetectedEnvironment } from "../types.js";
 
 export function renderArxConfigArtifact(
@@ -6,7 +6,7 @@ export function renderArxConfigArtifact(
   mode: MaturityMode,
 ): AdapterArtifact {
   const content = [
-    'import { defineArxConfig } from "@arx/contracts";',
+    'import { defineArxConfig } from "@arx-hq/contracts";',
     "",
     "export default defineArxConfig({",
     `  profile: "${profile}",`,

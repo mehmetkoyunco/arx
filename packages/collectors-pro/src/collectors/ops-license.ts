@@ -3,7 +3,7 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
   type MetricFinding,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { readTextIfExists } from "../utils/walk.js";
 
 const RESTRICTED_LICENSE_REGEX =
@@ -79,7 +79,7 @@ export function createOpsLicenseCollector(): CollectorPlugin {
 
       const findings: MetricFinding[] = [];
       for (const depName of depNames) {
-        if (depName.startsWith("@arx/")) {
+        if (depName.startsWith("@arx-hq/")) {
           continue;
         }
         const depPkgPath = path.resolve(

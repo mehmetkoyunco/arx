@@ -1,5 +1,5 @@
 {
-  "name": "@arx/studio",
+  "name": "@arx-hq/studio",
   "version": "0.4.0-alpha.0",
   "description": "Arx Studio Local (arx ui) — Zero-jargon Traffic Light cockpit, 10-axis health radar, and interview wizard",
   "license": "MIT",
@@ -8,7 +8,7 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "@arx/source": "./src/index.ts",
+      "@arx-hq/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
@@ -26,12 +26,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@arx/adapters": "workspace:*",
-    "@arx/collectors-browser": "workspace:*",
-    "@arx/collectors-core": "workspace:*",
-    "@arx/collectors-pro": "workspace:*",
-    "@arx/contracts": "workspace:*",
-    "@arx/core": "workspace:*",
+    "@arx-hq/adapters": "workspace:*",
+    "@arx-hq/collectors-browser": "workspace:*",
+    "@arx-hq/collectors-core": "workspace:*",
+    "@arx-hq/collectors-pro": "workspace:*",
+    "@arx-hq/contracts": "workspace:*",
+    "@arx-hq/core": "workspace:*",
     "zod": "^4.6.7"
   },
   "publishConfig": {

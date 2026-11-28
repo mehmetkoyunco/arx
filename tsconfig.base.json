@@ -5,7 +5,7 @@
     "lib": ["ES2022"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "customConditions": ["@arx/source"],
+    "customConditions": ["@arx-hq/source"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,

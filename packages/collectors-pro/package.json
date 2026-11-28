@@ -1,5 +1,5 @@
 {
-  "name": "@arx/collectors-pro",
+  "name": "@arx-hq/collectors-pro",
   "version": "0.4.0-alpha.0",
   "description": "Wave 3 Vibe-Code AST security (Auth/RLS/Webhook/PII), license/migration ops, and telemetry collectors for Arx",
   "license": "MIT",
@@ -8,7 +8,7 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "@arx/source": "./src/index.ts",
+      "@arx-hq/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
@@ -26,7 +26,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@arx/contracts": "workspace:*",
+    "@arx-hq/contracts": "workspace:*",
     "typescript": "^5.9.0"
   },
   "publishConfig": {

@@ -1,4 +1,4 @@
-# @arx/mcp
+# @arx-hq/mcp
 
 > Part of the [Arx](https://github.com/MehmetKoyun0/arx) 360-degree deterministic software quality, security, and production-readiness harness.
 
@@ -7,19 +7,19 @@ Zero-bloat JSON-RPC 2.0 stdio Model Context Protocol (MCP) server exposing `arx_
 ## Installation
 
 ```bash
-npm install @arx/mcp
+npm install @arx-hq/mcp
 ```
 
 ## Usage
 
 ```ts
-import { startMcpStdioServer } from "@arx/mcp";
+import { startMcpStdioServer } from "@arx-hq/mcp";
 ```
 
 ## Documentation & Source
 
 - Repository: https://github.com/MehmetKoyun0/arx
-- CLI Quick Start: `npx @arx/cli init --profile saas-web && npx @arx/cli check`
+- CLI Quick Start: `npx @arx-hq/cli init --profile saas-web && npx @arx-hq/cli check`
 
 ## License
 

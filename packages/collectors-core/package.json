@@ -1,5 +1,5 @@
 {
-  "name": "@arx/collectors-core",
+  "name": "@arx-hq/collectors-core",
   "version": "0.4.0-alpha.0",
   "description": "Wave 1 T1/T2 metric collectors (CODE, ARCH, TEST, SEC-Free, OPS) for Arx",
   "license": "MIT",
@@ -8,7 +8,7 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "@arx/source": "./src/index.ts",
+      "@arx-hq/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
@@ -26,7 +26,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@arx/contracts": "workspace:*",
+    "@arx-hq/contracts": "workspace:*",
     "execa": "^9.6.0",
     "typescript": "^5.9.0"
   },

@@ -1,4 +1,4 @@
-# @arx/adapters
+# @arx-hq/adapters
 
 > Part of the [Arx](https://github.com/MehmetKoyun0/arx) 360-degree deterministic software quality, security, and production-readiness harness.
 
@@ -7,19 +7,19 @@ Repository stack/agent detector and idempotent `<!-- ARX:START/END -->` generato
 ## Installation
 
 ```bash
-npm install @arx/adapters
+npm install @arx-hq/adapters
 ```
 
 ## Usage
 
 ```ts
-import { detectProjectEnvironment, generateAdapterFiles } from "@arx/adapters";
+import { detectProjectEnvironment, generateAdapterFiles } from "@arx-hq/adapters";
 ```
 
 ## Documentation & Source
 
 - Repository: https://github.com/MehmetKoyun0/arx
-- CLI Quick Start: `npx @arx/cli init --profile saas-web && npx @arx/cli check`
+- CLI Quick Start: `npx @arx-hq/cli init --profile saas-web && npx @arx-hq/cli check`
 
 ## License
 

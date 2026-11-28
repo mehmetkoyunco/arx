@@ -1,6 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PackageManager } from "@arx/contracts";
+import type { PackageManager } from "@arx-hq/contracts";
 import { execa } from "execa";
 import { pathExists } from "./files.js";
 

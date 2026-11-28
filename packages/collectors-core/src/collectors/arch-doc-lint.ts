@@ -3,7 +3,7 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
   type MetricFinding,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { pathExists, readTextIfExists, toPosixPath } from "../utils/files.js";
 
 function countLines(content: string): number {

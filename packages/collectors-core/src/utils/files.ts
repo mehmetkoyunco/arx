@@ -1,6 +1,6 @@
 import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { parseInlineIgnore } from "@arx/contracts";
+import { parseInlineIgnore } from "@arx-hq/contracts";
 
 const ALWAYS_IGNORED_DIRS = new Set([
   ".git",

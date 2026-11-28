@@ -1,5 +1,5 @@
 {
-  "name": "@arx/github-action",
+  "name": "@arx-hq/github-action",
   "version": "0.4.0-alpha.0",
   "description": "GitHub Actions PR Quality Gate, Traffic Light PR comment, and Verified by Arx badge",
   "license": "MIT",
@@ -8,7 +8,7 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "@arx/source": "./src/index.ts",
+      "@arx-hq/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
@@ -27,12 +27,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@arx/adapters": "workspace:*",
-    "@arx/collectors-browser": "workspace:*",
-    "@arx/collectors-core": "workspace:*",
-    "@arx/collectors-pro": "workspace:*",
-    "@arx/contracts": "workspace:*",
-    "@arx/core": "workspace:*"
+    "@arx-hq/adapters": "workspace:*",
+    "@arx-hq/collectors-browser": "workspace:*",
+    "@arx-hq/collectors-core": "workspace:*",
+    "@arx-hq/collectors-pro": "workspace:*",
+    "@arx-hq/contracts": "workspace:*",
+    "@arx-hq/core": "workspace:*"
   },
   "publishConfig": {
     "access": "public",

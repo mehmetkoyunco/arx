@@ -1,4 +1,4 @@
-import type { ViewportConfig } from "@arx/contracts";
+import type { ViewportConfig } from "@arx-hq/contracts";
 
 export interface OverlapIssue {
   readonly selectorA: string;

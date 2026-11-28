@@ -1,6 +1,6 @@
-import { detectEnvironment, generateAdapterArtifacts } from "@arx/adapters";
-import { EXIT_CODES, type ExitCode } from "@arx/contracts";
-import { applySafeUpgrade } from "@arx/core";
+import { detectEnvironment, generateAdapterArtifacts } from "@arx-hq/adapters";
+import { EXIT_CODES, type ExitCode } from "@arx-hq/contracts";
+import { applySafeUpgrade } from "@arx-hq/core";
 import type { ParsedCliArgs } from "../args.js";
 import type { CliIo } from "../types.js";
 

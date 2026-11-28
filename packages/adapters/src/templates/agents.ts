@@ -1,4 +1,8 @@
-import { ARX_MARKERS, type MaturityMode, type Profile } from "@arx/contracts";
+import {
+  ARX_MARKERS,
+  type MaturityMode,
+  type Profile,
+} from "@arx-hq/contracts";
 import type { AdapterArtifact, DetectedEnvironment } from "../types.js";
 
 export function renderAgentsArtifacts(

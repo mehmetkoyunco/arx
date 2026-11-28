@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { startStudioServer } from "../src/server.js";
 
-describe("@arx/studio local cockpit HTTP API, interview wizard, and certificate", () => {
+describe("@arx-hq/studio local cockpit HTTP API, interview wizard, and certificate", () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {

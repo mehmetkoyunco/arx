@@ -87,10 +87,10 @@ async function inspectPackedTarballs(orderedPackages) {
       if (
         dotExport &&
         typeof dotExport === "object" &&
-        "@arx/source" in dotExport
+        "@arx-hq/source" in dotExport
       ) {
         errors.push(
-          `${packedPkg.name}: packed exports["."] leaked internal "@arx/source" condition`,
+          `${packedPkg.name}: packed exports["."] leaked internal "@arx-hq/source" condition`,
         );
       }
 
@@ -100,10 +100,10 @@ async function inspectPackedTarballs(orderedPackages) {
         "package/dist/index.js",
         "package/dist/index.d.ts",
       ];
-      if (packedPkg.name === "@arx/cli") {
+      if (packedPkg.name === "@arx-hq/cli") {
         requiredFiles.push("package/dist/bin.js");
       }
-      if (packedPkg.name === "@arx/github-action") {
+      if (packedPkg.name === "@arx-hq/github-action") {
         requiredFiles.push("package/action.yml");
       }
 
@@ -113,11 +113,11 @@ async function inspectPackedTarballs(orderedPackages) {
         }
       }
 
-      if (packedPkg.name === "@arx/cli") {
+      if (packedPkg.name === "@arx-hq/cli") {
         const binContent = entries.get("package/dist/bin.js")?.toString("utf8");
         if (binContent && !binContent.startsWith("#!/usr/bin/env node")) {
           errors.push(
-            "@arx/cli: package/dist/bin.js must start with #!/usr/bin/env node",
+            "@arx-hq/cli: package/dist/bin.js must start with #!/usr/bin/env node",
           );
         }
       }

@@ -1,4 +1,4 @@
-import { PILLARS, type ScorecardSnapshot } from "@arx/contracts";
+import { PILLARS, type ScorecardSnapshot } from "@arx-hq/contracts";
 
 export const ARX_PR_COMMENT_MARKER = "<!-- ARX:PR-COMMENT -->" as const;
 

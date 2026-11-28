@@ -1,4 +1,4 @@
-import { ARX_MARKERS } from "@arx/contracts";
+import { ARX_MARKERS } from "@arx-hq/contracts";
 import type { AdapterArtifact, DetectedEnvironment } from "../types.js";
 
 function ghExpr(expression: string): string {

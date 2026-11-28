@@ -22,7 +22,7 @@ import {
   SEVERITY_RANK,
   type SeverityCounts,
   type TrafficLightStatus,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 
 function createEmptyCounts(): SeverityCounts {
   return {

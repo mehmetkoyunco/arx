@@ -1,4 +1,4 @@
-# @arx/core
+# @arx-hq/core
 
 > Part of the [Arx](https://github.com/MehmetKoyun0/arx) 360-degree deterministic software quality, security, and production-readiness harness.
 
@@ -7,19 +7,19 @@ Capped-penalty PRI scoring engine, Blocker Hard Gate veto, bounded self-healing 
 ## Installation
 
 ```bash
-npm install @arx/core
+npm install @arx-hq/core
 ```
 
 ## Usage
 
 ```ts
-import { runQualityGate, evaluateScorecard } from "@arx/core";
+import { runQualityGate, evaluateScorecard } from "@arx-hq/core";
 ```
 
 ## Documentation & Source
 
 - Repository: https://github.com/MehmetKoyun0/arx
-- CLI Quick Start: `npx @arx/cli init --profile saas-web && npx @arx/cli check`
+- CLI Quick Start: `npx @arx-hq/cli init --profile saas-web && npx @arx-hq/cli check`
 
 ## License
 

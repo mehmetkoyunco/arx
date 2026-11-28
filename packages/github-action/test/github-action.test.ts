@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { EXIT_CODES } from "@arx/contracts";
+import { EXIT_CODES } from "@arx-hq/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   ARX_PR_COMMENT_MARKER,
@@ -10,7 +10,7 @@ import {
   upsertPrComment,
 } from "../src/index.js";
 
-describe("@arx/github-action PR gate, badge & comment upsert", () => {
+describe("@arx-hq/github-action PR gate, badge & comment upsert", () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {

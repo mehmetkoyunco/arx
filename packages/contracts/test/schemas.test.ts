@@ -37,7 +37,7 @@ function makePillarSummary(
   };
 }
 
-describe("@arx/contracts schemas and helpers", () => {
+describe("@arx-hq/contracts schemas and helpers", () => {
   it("keeps canonical profile weights summing to 1.0", () => {
     for (const profile of PROFILES) {
       const weights = Object.values(PROFILE_WEIGHTS[profile]);

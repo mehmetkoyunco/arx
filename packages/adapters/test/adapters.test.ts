@@ -1,12 +1,12 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { ARX_MARKERS } from "@arx/contracts";
+import { ARX_MARKERS } from "@arx-hq/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import { detectEnvironment } from "../src/detector.js";
 import { generateAdapterArtifacts } from "../src/generator.js";
 
-describe("@arx/adapters detector and idempotent generators", () => {
+describe("@arx-hq/adapters detector and idempotent generators", () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {

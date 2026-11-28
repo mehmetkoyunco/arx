@@ -1,6 +1,9 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { type CollectorPlugin, createFindingFingerprint } from "@arx/contracts";
+import {
+  type CollectorPlugin,
+  createFindingFingerprint,
+} from "@arx-hq/contracts";
 import { TS_JS_EXTENSIONS, walkFiles } from "../utils/files.js";
 import { extractRelativeSpecifiers, resolveLocalImport } from "./code-dead.js";
 

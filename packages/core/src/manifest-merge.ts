@@ -1,4 +1,4 @@
-import { ARX_MARKERS } from "@arx/contracts";
+import { ARX_MARKERS } from "@arx-hq/contracts";
 
 export type MergeStyle = "markdown" | "yaml" | "json-hooks";
 

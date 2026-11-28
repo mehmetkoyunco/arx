@@ -1,6 +1,6 @@
 import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
-import { ARX_VERSION, type CollectorPlugin } from "@arx/contracts";
+import { ARX_VERSION, type CollectorPlugin } from "@arx-hq/contracts";
 import { ARX_MCP_TOOLS, executeMcpTool } from "./tools.js";
 
 export const MCP_PROTOCOL_VERSION = "2024-11-05" as const;

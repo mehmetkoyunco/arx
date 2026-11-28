@@ -2,8 +2,8 @@ import {
   PILLARS,
   type ScorecardSnapshot,
   type TrafficLightStatus,
-} from "@arx/contracts";
-import type { RepairEvaluation } from "@arx/core";
+} from "@arx-hq/contracts";
+import type { RepairEvaluation } from "@arx-hq/core";
 
 function statusBadge(status: TrafficLightStatus | "skipped"): string {
   switch (status) {

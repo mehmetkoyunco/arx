@@ -4,7 +4,7 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
   type MetricFinding,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { isSuppressedAtLine, walkFiles } from "../utils/files.js";
 
 const SCAN_EXTENSIONS = new Set([

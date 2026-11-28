@@ -4,7 +4,7 @@ import {
   createFindingFingerprint,
   type MetricFinding,
   type Severity,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { runExternalCommand } from "../utils/exec.js";
 import { pathExists, readTextIfExists } from "../utils/files.js";
 

@@ -7,7 +7,7 @@ import {
   type RepairConfig,
   type RepairState,
   RepairStateSchema,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 
 export interface RepairEvaluation {
   readonly state: RepairState;

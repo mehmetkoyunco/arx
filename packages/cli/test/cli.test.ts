@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { EXIT_CODES } from "@arx/contracts";
+import { EXIT_CODES } from "@arx-hq/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import { runCli } from "../src/index.js";
 
@@ -18,7 +18,7 @@ function createCaptureIo() {
   };
 }
 
-describe("@arx/cli end-to-end command behavior", () => {
+describe("@arx-hq/cli end-to-end command behavior", () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {

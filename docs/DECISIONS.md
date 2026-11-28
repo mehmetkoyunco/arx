@@ -147,6 +147,19 @@ All significant architectural, tooling, schema, and trade-off decisions are reco
 - **Consequences:**
   - Reproducible, cross-platform one-command releases (`pnpm release:version` -> `pnpm release:check` -> `git tag && git push`) with Sigstore provenance badges and zero partial-publish recovery headaches.
 
+---
+
+## ADR-011: Official npm Organization Scope Adoption (`@arx-hq/*`)
+
+- **Date:** 2026-11-28
+- **Status:** Accepted
+- **Context:** When registering the npm organization for live publishing, the `@arx` organization name was unavailable on npmjs.com, whereas our pre-planned `ADR-009` fallback organization **`@arx-hq`** was successfully registered and claimed.
+- **Decision:**
+  - Migrate all 10 monorepo package scopes and internal workspace imports from `@arx/*` to **`@arx-hq/*`** (`@arx-hq/cli`, `@arx-hq/core`, `@arx-hq/contracts`, etc.), including the internal TypeScript condition `@arx-hq/source`.
+  - Keep the user-facing CLI binary name (`arx`), config filename (`arx.config.ts`), state directory (`.arx/`), merged block markers (`<!-- ARX:START/END -->`), inline ignore directive (`// arx-ignore`), and MCP tool prefix (`arx_*`) completely unchanged.
+- **Consequences:**
+  - Zero npm scope collision; `npx @arx-hq/cli check` and `npm i -g @arx-hq/cli && arx check` work cleanly out of the box with Sigstore provenance under the official `@arx-hq` organization.
+
 
 
 

@@ -1,4 +1,4 @@
-# @arx/collectors-core
+# @arx-hq/collectors-core
 
 > Part of the [Arx](https://github.com/MehmetKoyun0/arx) 360-degree deterministic software quality, security, and production-readiness harness.
 
@@ -7,19 +7,19 @@ Wave 1 T1/T2 deterministic metric collectors covering `CODE`, `ARCH`, `TEST`, `S
 ## Installation
 
 ```bash
-npm install @arx/collectors-core
+npm install @arx-hq/collectors-core
 ```
 
 ## Usage
 
 ```ts
-import { createCoreCollectors } from "@arx/collectors-core";
+import { createCoreCollectors } from "@arx-hq/collectors-core";
 ```
 
 ## Documentation & Source
 
 - Repository: https://github.com/MehmetKoyun0/arx
-- CLI Quick Start: `npx @arx/cli init --profile saas-web && npx @arx/cli check`
+- CLI Quick Start: `npx @arx-hq/cli init --profile saas-web && npx @arx-hq/cli check`
 
 ## License
 

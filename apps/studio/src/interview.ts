@@ -1,10 +1,10 @@
-import { detectEnvironment, generateAdapterArtifacts } from "@arx/adapters";
-import { MATURITY_MODES, PROFILES, type Profile } from "@arx/contracts";
+import { detectEnvironment, generateAdapterArtifacts } from "@arx-hq/adapters";
+import { MATURITY_MODES, PROFILES, type Profile } from "@arx-hq/contracts";
 import {
   applySafeUpgrade,
   type DesiredFile,
   type UpgradeResult,
-} from "@arx/core";
+} from "@arx-hq/core";
 import { z } from "zod";
 
 export const InterviewAnswersSchema = z.object({
@@ -66,7 +66,7 @@ export async function applyInterviewWizard(
   ].join("\n");
 
   const configContent = [
-    'import { defineArxConfig } from "@arx/contracts";',
+    'import { defineArxConfig } from "@arx-hq/contracts";',
     "",
     "export default defineArxConfig({",
     `  profile: "${answers.profile}",`,

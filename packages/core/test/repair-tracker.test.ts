@@ -5,7 +5,7 @@ import {
   createFindingFingerprint,
   defineArxConfig,
   type MetricFinding,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   evaluateRepairAttempt,
@@ -34,7 +34,7 @@ function findingWithDetail(detail: string): MetricFinding {
   };
 }
 
-describe("@arx/core bounded repair tracker", () => {
+describe("@arx-hq/core bounded repair tracker", () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {

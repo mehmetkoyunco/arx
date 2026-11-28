@@ -6,7 +6,7 @@ import {
   createFindingFingerprint,
   defineArxConfig,
   EXIT_CODES,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import { loadArxConfig } from "../src/config-loader.js";
 import { resolveTiersToRun, runOrchestrator } from "../src/orchestrator.js";
@@ -15,7 +15,7 @@ import {
   readScorecardHistory,
 } from "../src/state-store.js";
 
-describe("@arx/core orchestrator, state persistence & config loader", () => {
+describe("@arx-hq/core orchestrator, state persistence & config loader", () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {
@@ -99,14 +99,14 @@ describe("@arx/core orchestrator, state persistence & config loader", () => {
     expect(history).toHaveLength(2);
   });
 
-  it("loads arx.config.ts even without local @arx/contracts in target node_modules", async () => {
+  it("loads arx.config.ts even without local @arx-hq/contracts in target node_modules", async () => {
     const tempDir = await mkdtemp(path.join(os.tmpdir(), "arx-cfg-"));
     tempDirs.push(tempDir);
 
     await writeFile(
       path.join(tempDir, "arx.config.ts"),
       [
-        'import { defineArxConfig } from "@arx/contracts";',
+        'import { defineArxConfig } from "@arx-hq/contracts";',
         "",
         "export default defineArxConfig({",
         '  profile: "backend-api",',

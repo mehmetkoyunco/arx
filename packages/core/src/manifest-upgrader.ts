@@ -9,7 +9,7 @@ import {
   type Manifest,
   type ManifestEntry,
   ManifestSchema,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import {
   createSimpleDiffPreview,
   type MergeStyle,

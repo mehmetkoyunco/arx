@@ -23,7 +23,7 @@
 - [x] npm Release Pipeline (`ADR-010`): metadata/README/LICENSE, tarball preflight, topological idempotent publish & provenance
 
 ## Next Up
-- [ ] Claim `@arx` npm org, add `NPM_TOKEN` (or OIDC) to GitHub Secrets, and cut `v0.4.0-alpha.1` live npm release
+- [ ] Add `NPM_TOKEN` (`@arx-hq` org token) to GitHub Secrets and cut `v0.4.0-alpha.1` live npm release
 
 ## Active Risks / Blockers
-- Unscoped `arx` is taken on npm (`ADR-009`); publish under `@arx/*` (or `@arx-hq/*`).
+- Official npm scope migrated to `@arx-hq/*` (`ADR-011`); CLI binary remains `arx`.

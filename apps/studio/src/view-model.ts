@@ -3,7 +3,7 @@ import {
   type Pillar,
   type ScorecardSnapshot,
   type TrafficLightStatus,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 
 export interface ExecutiveGauge {
   readonly id: "progress" | "health" | "security" | "designSpeed";

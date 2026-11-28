@@ -1,20 +1,20 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { detectEnvironment } from "@arx/adapters";
-import { createCoreCollectors } from "@arx/collectors-core";
+import { detectEnvironment } from "@arx-hq/adapters";
+import { createCoreCollectors } from "@arx-hq/collectors-core";
 import {
   type CollectorPlugin,
   MATURITY_MODES,
   PILLARS,
   PROFILES,
   TIERS,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import {
   loadArxConfig,
   readLatestScorecard,
   readScorecardHistory,
   runOrchestrator,
-} from "@arx/core";
+} from "@arx-hq/core";
 import { z } from "zod";
 
 export interface McpToolDefinition {

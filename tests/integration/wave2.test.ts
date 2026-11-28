@@ -3,8 +3,8 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { runCli } from "@arx/cli";
-import { EXIT_CODES, type ScorecardSnapshot } from "@arx/contracts";
+import { runCli } from "@arx-hq/cli";
+import { EXIT_CODES, type ScorecardSnapshot } from "@arx-hq/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 function createCaptureIo() {

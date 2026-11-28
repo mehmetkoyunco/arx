@@ -10,9 +10,9 @@ import {
   runExternalCommand,
   TS_JS_EXTENSIONS,
   walkFiles,
-} from "@arx/collectors-core";
-import { EXIT_CODES, type ExitCode } from "@arx/contracts";
-import { loadArxConfig } from "@arx/core";
+} from "@arx-hq/collectors-core";
+import { EXIT_CODES, type ExitCode } from "@arx-hq/contracts";
+import { loadArxConfig } from "@arx-hq/core";
 import type { ParsedCliArgs } from "../args.js";
 import type { CliIo } from "../types.js";
 

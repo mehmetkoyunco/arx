@@ -8,7 +8,7 @@ import {
   type ProjectContext,
   type ScorecardSnapshot,
   type Tier,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { type RepairEvaluation, recordRepairCheck } from "./repair-tracker.js";
 import { evaluateScorecard, scorecardToExitCode } from "./scoring.js";
 import { detectGitCommit, writeScorecardState } from "./state-store.js";

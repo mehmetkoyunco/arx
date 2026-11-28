@@ -6,10 +6,10 @@
 
 ## 1. Mission & Current Scope
 
-Arx is a 360-degree deterministic software quality, security, and production-readiness harness (`@arx/*`, CLI `arx`).
+Arx is a 360-degree deterministic software quality, security, and production-readiness harness (`@arx-hq/*`, CLI `arx`).
 
 - **Active Phase:** Wave 3 -> Wave 4 (`v0.3.0` / `v0.4.0-alpha`) — Pro Security/Telemetry Collectors, GitHub Action, Production Certificate, and Arx Studio Local (`arx ui`).
-- **Completed:** Phase 0 + Wave 1 (`v0.1.0-alpha`) + Wave 2 (`v0.2.0-alpha`: `@arx/mcp` + `@arx/collectors-browser`).
+- **Completed:** Phase 0 + Wave 1 (`v0.1.0-alpha`) + Wave 2 (`v0.2.0-alpha`: `@arx-hq/mcp` + `@arx-hq/collectors-browser`).
 - **Strictly Out of Scope (Wave 5 Cloud):** Hosted multi-tenant Arx Cloud sandboxes, billing webhooks, external LLM routing.
 
 ## 2. Immutable Naming Contract
@@ -17,7 +17,7 @@ Arx is a 360-degree deterministic software quality, security, and production-rea
 | Item | Canonical Value |
 | :--- | :--- |
 | Brand / Product | `Arx` |
-| Monorepo Scope | `@arx/*` |
+| Monorepo Scope | `@arx-hq/*` |
 | CLI Binary | `arx` |
 | System State Dir | `.arx/` (`manifest.json`, `scorecard.json`, `last-check.json`, `history.jsonl`, `workflows/`, `cache/`) |
 | User Config File | `arx.config.ts` |
@@ -41,9 +41,9 @@ Arx is a 360-degree deterministic software quality, security, and production-rea
 
 ## 4. Module Boundaries (Enforced)
 
-- `contracts` has **zero** internal `@arx/*` dependencies.
-- `core`, `collectors-core`, `collectors-browser`, `collectors-pro`, and `adapters` may depend only on `@arx/contracts`.
-- `mcp` and `github-action` compose lower workspace packages cleanly (never `@arx/cli`).
+- `contracts` has **zero** internal `@arx-hq/*` dependencies.
+- `core`, `collectors-core`, `collectors-browser`, `collectors-pro`, and `adapters` may depend only on `@arx-hq/contracts`.
+- `mcp` and `github-action` compose lower workspace packages cleanly (never `@arx-hq/cli`).
 - `cli` is a thin presentation/composition shell importing workspace packages with zero circular dependencies.
 
 ## 5. Mandatory Verification Gate

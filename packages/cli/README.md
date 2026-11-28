@@ -1,18 +1,18 @@
-# @arx/cli (`arx`)
+# @arx-hq/cli (`arx`)
 
 > **360-degree deterministic software quality, security, and production-readiness harness for AI-assisted and human engineering teams.**
 
-`@arx/cli` ships the cross-platform `arx` command-line harness (`Node.js >= 20 LTS`, zero Bash dependencies) combining static analysis, architecture boundaries, tests, Vibe-Code AST security, Design/UX/Perf/SEO auditing, MCP stdio tooling, and the Arx Studio Local Traffic Light cockpit.
+`@arx-hq/cli` ships the cross-platform `arx` command-line harness (`Node.js >= 20 LTS`, zero Bash dependencies) combining static analysis, architecture boundaries, tests, Vibe-Code AST security, Design/UX/Perf/SEO auditing, MCP stdio tooling, and the Arx Studio Local Traffic Light cockpit.
 
 ## Quick Start
 
 ```bash
 # Run directly with npx (no global install required)
-npx @arx/cli init --profile saas-web
-npx @arx/cli check
+npx @arx-hq/cli init --profile saas-web
+npx @arx-hq/cli check
 
 # Or install globally for the `arx` binary
-npm install -g @arx/cli
+npm install -g @arx-hq/cli
 arx init --profile saas-web
 arx check
 ```

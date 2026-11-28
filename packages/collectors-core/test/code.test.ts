@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { defineArxConfig, type ExecutionContext } from "@arx/contracts";
+import { defineArxConfig, type ExecutionContext } from "@arx-hq/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import { createCodeDeadCollector } from "../src/collectors/code-dead.js";
 import {

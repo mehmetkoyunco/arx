@@ -4,7 +4,7 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
   type MetricFinding,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { isSuppressedAtLine, walkProjectFiles } from "../utils/walk.js";
 
 const STYLE_UI_EXTENSIONS = new Set([".css", ".scss", ".tsx", ".jsx"]);

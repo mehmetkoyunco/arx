@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { PILLARS, type ScorecardSnapshot } from "@arx/contracts";
+import { PILLARS, type ScorecardSnapshot } from "@arx-hq/contracts";
 
 function escapeHtml(raw: string): string {
   return raw

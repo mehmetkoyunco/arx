@@ -5,7 +5,7 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
   type MetricFinding,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { pathExists, walkProjectFiles } from "../utils/walk.js";
 
 const BUNDLE_DIRS = ["dist/assets", ".next/static/chunks", "build/assets"];

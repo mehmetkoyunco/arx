@@ -2,8 +2,8 @@ import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { runCli } from "@arx/cli";
-import { EXIT_CODES, type ScorecardSnapshot } from "@arx/contracts";
+import { runCli } from "@arx-hq/cli";
+import { EXIT_CODES, type ScorecardSnapshot } from "@arx-hq/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 const FIXTURES_DIR = path.resolve(

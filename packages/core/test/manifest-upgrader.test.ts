@@ -8,7 +8,7 @@ import {
   mergeMarkedBlock,
 } from "../src/manifest-upgrader.js";
 
-describe("@arx/core SHA-256 manifest upgrader & file ownership", () => {
+describe("@arx-hq/core SHA-256 manifest upgrader & file ownership", () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {

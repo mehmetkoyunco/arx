@@ -3,7 +3,7 @@ import type {
   MaturityMode,
   PackageManager,
   Profile,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 
 export type SupportedAgentTool = "claude" | "cursor" | "codex";
 

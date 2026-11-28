@@ -1,8 +1,8 @@
-import { ARX_VERSION } from "@arx/contracts";
+import { ARX_VERSION } from "@arx-hq/contracts";
 import { describe, expect, it } from "vitest";
 import { runCli } from "../src/index.js";
 
-describe("@arx/cli bootstrap", () => {
+describe("@arx-hq/cli bootstrap", () => {
   it("prints version and exits 0 for --version", async () => {
     const out: string[] = [];
     const err: string[] = [];

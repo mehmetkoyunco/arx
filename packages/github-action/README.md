@@ -1,4 +1,4 @@
-# @arx/github-action
+# @arx-hq/github-action
 
 > Part of the [Arx](https://github.com/MehmetKoyun0/arx) 360-degree deterministic software quality, security, and production-readiness harness.
 
@@ -7,19 +7,19 @@ GitHub Actions PR quality gate (`action.yml`) with idempotent Traffic Light PR c
 ## Installation
 
 ```bash
-npm install @arx/github-action
+npm install @arx-hq/github-action
 ```
 
 ## Usage
 
 ```ts
-import { runGitHubAction } from "@arx/github-action";
+import { runGitHubAction } from "@arx-hq/github-action";
 ```
 
 ## Documentation & Source
 
 - Repository: https://github.com/MehmetKoyun0/arx
-- CLI Quick Start: `npx @arx/cli init --profile saas-web && npx @arx/cli check`
+- CLI Quick Start: `npx @arx-hq/cli init --profile saas-web && npx @arx-hq/cli check`
 
 ## License
 

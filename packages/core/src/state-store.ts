@@ -4,7 +4,7 @@ import {
   ARX_PATHS,
   type ScorecardSnapshot,
   ScorecardSnapshotSchema,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 
 export async function writeScorecardState(
   rootDir: string,

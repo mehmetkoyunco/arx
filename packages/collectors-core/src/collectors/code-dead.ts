@@ -4,7 +4,7 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
   type MetricFinding,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import ts from "typescript";
 import { TS_JS_EXTENSIONS, toPosixPath, walkFiles } from "../utils/files.js";
 

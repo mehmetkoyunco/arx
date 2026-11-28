@@ -1,6 +1,6 @@
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { PackageManager, Profile } from "@arx/contracts";
+import type { PackageManager, Profile } from "@arx-hq/contracts";
 import type { DetectedEnvironment, SupportedAgentTool } from "./types.js";
 
 interface RawPackageJson {

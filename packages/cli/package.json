@@ -1,5 +1,5 @@
 {
-  "name": "@arx/cli",
+  "name": "@arx-hq/cli",
   "version": "0.4.0-alpha.0",
   "description": "Thin command-line interface for Arx (arx init, check, audit, report, doctor, update)",
   "license": "MIT",
@@ -11,7 +11,7 @@
   },
   "exports": {
     ".": {
-      "@arx/source": "./src/index.ts",
+      "@arx-hq/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
@@ -29,14 +29,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@arx/adapters": "workspace:*",
-    "@arx/collectors-browser": "workspace:*",
-    "@arx/collectors-core": "workspace:*",
-    "@arx/collectors-pro": "workspace:*",
-    "@arx/contracts": "workspace:*",
-    "@arx/core": "workspace:*",
-    "@arx/mcp": "workspace:*",
-    "@arx/studio": "workspace:*"
+    "@arx-hq/adapters": "workspace:*",
+    "@arx-hq/collectors-browser": "workspace:*",
+    "@arx-hq/collectors-core": "workspace:*",
+    "@arx-hq/collectors-pro": "workspace:*",
+    "@arx-hq/contracts": "workspace:*",
+    "@arx-hq/core": "workspace:*",
+    "@arx-hq/mcp": "workspace:*",
+    "@arx-hq/studio": "workspace:*"
   },
   "publishConfig": {
     "access": "public",

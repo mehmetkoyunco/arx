@@ -5,7 +5,7 @@ import { scanDesignTokens } from "../src/collectors/design-tokens.js";
 import { evaluateUxProbe } from "../src/collectors/ux-browser.js";
 import { scanUxStaticAst } from "../src/collectors/ux-states.js";
 
-describe("@arx/collectors-browser DESIGN & UX_A11Y collectors", () => {
+describe("@arx-hq/collectors-browser DESIGN & UX_A11Y collectors", () => {
   it("DES-01 detects hardcoded hex/Tailwind colors outside token files while allowing CSS custom properties", () => {
     const tokenFile = ":root { --brand: #3b82f6; }\n";
     expect(

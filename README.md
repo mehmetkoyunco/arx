@@ -20,28 +20,28 @@ Arx eliminates the *"code compiles, product is broken"* failure mode by unifying
 
 ```bash
 # 1. Initialize memory docs, agent adapters, hooks, and CI
-npx @arx/cli init --profile saas-web
+npx @arx-hq/cli init --profile saas-web
 
 # 2. Run the tiered quality gate (T1 + T2) and inspect the prioritized repair queue
-npx @arx/cli check
+npx @arx-hq/cli check
 
 # 3. Apply safe, deterministic auto-fixes (format, .gitignore .env guard, .env.example sync)
-npx @arx/cli fix --safe
+npx @arx-hq/cli fix --safe
 
 # 4. Generate a shareable report or printable Production Certificate
-npx @arx/cli report --format certificate --out arx-certificate.html
+npx @arx-hq/cli report --format certificate --out arx-certificate.html
 
 # 5. Diagnose harness health, safely upgrade rules, start MCP server, or launch Arx Studio Local
-npx @arx/cli doctor
-npx @arx/cli update
-npx @arx/cli mcp
-npx @arx/cli ui
+npx @arx-hq/cli doctor
+npx @arx-hq/cli update
+npx @arx-hq/cli mcp
+npx @arx-hq/cli ui
 ```
 
 Or install globally for the short `arx` binary:
 
 ```bash
-npm install -g @arx/cli
+npm install -g @arx-hq/cli
 arx check
 ```
 
@@ -58,16 +58,16 @@ arx check
 
 | Package | Description |
 | :--- | :--- |
-| `@arx/contracts` | Shared Zod schemas, domain contracts, `CollectorPlugin`, `defineArxConfig()` |
-| `@arx/core` | Capped-penalty scoring, Hard Gate, repair tracker, SHA-256 upgrader, orchestrator |
-| `@arx/collectors-core` | T1/T2 collectors (`CODE`, `ARCH`, `TEST`, `SEC`-Free, `OPS`) |
-| `@arx/collectors-browser` | Optional Wave 2 collectors (`DESIGN`, `UX_A11Y`, `PERF`, `SEO`) with Playwright/Axe probe |
-| `@arx/collectors-pro` | Wave 3 deep security (`SEC-04/05/07/10`), ops (`OPS-05/06`), and `TELEMETRY` trend collectors |
-| `@arx/adapters` | Stack/agent detection and idempotent template generators |
-| `@arx/mcp` | Local stdio MCP server (`arx_run_gate`, `arx_get_memory`, `arx_record_decision`, `arx_scorecard_summary`) |
-| `@arx/github-action` | GitHub PR quality gate, Traffic Light PR comment upsert, and Verified by Arx badge |
-| `@arx/studio` (`apps/studio`) | Wave 4 Arx Studio Local zero-jargon Traffic Light cockpit (`arx ui`) |
-| `@arx/cli` | Thin `arx` CLI (`init`, `check`, `audit`, `fix`, `report`, `doctor`, `update`, `mcp`, `ui`) |
+| `@arx-hq/contracts` | Shared Zod schemas, domain contracts, `CollectorPlugin`, `defineArxConfig()` |
+| `@arx-hq/core` | Capped-penalty scoring, Hard Gate, repair tracker, SHA-256 upgrader, orchestrator |
+| `@arx-hq/collectors-core` | T1/T2 collectors (`CODE`, `ARCH`, `TEST`, `SEC`-Free, `OPS`) |
+| `@arx-hq/collectors-browser` | Optional Wave 2 collectors (`DESIGN`, `UX_A11Y`, `PERF`, `SEO`) with Playwright/Axe probe |
+| `@arx-hq/collectors-pro` | Wave 3 deep security (`SEC-04/05/07/10`), ops (`OPS-05/06`), and `TELEMETRY` trend collectors |
+| `@arx-hq/adapters` | Stack/agent detection and idempotent template generators |
+| `@arx-hq/mcp` | Local stdio MCP server (`arx_run_gate`, `arx_get_memory`, `arx_record_decision`, `arx_scorecard_summary`) |
+| `@arx-hq/github-action` | GitHub PR quality gate, Traffic Light PR comment upsert, and Verified by Arx badge |
+| `@arx-hq/studio` (`apps/studio`) | Wave 4 Arx Studio Local zero-jargon Traffic Light cockpit (`arx ui`) |
+| `@arx-hq/cli` | Thin `arx` CLI (`init`, `check`, `audit`, `fix`, `report`, `doctor`, `update`, `mcp`, `ui`) |
 
 ## Development Verification
 

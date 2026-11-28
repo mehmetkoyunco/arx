@@ -10,8 +10,8 @@ import {
   runExternalCommand,
   TS_JS_EXTENSIONS,
   walkFiles,
-} from "@arx/collectors-core";
-import { loadArxConfig } from "@arx/core";
+} from "@arx-hq/collectors-core";
+import { loadArxConfig } from "@arx-hq/core";
 
 export interface StudioFixItem {
   readonly id: string;

@@ -1,4 +1,4 @@
-import { defineArxConfig } from "@arx/contracts";
+import { defineArxConfig } from "@arx-hq/contracts";
 
 export default defineArxConfig({
   profile: "cli",

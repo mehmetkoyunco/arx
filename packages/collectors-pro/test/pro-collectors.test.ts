@@ -3,7 +3,7 @@ import {
   ARX_VERSION,
   PILLARS,
   type ScorecardSnapshot,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { describe, expect, it } from "vitest";
 import { isRestrictedLicense } from "../src/collectors/ops-license.js";
 import { scanDestructiveSqlMigration } from "../src/collectors/ops-migration-safety.js";
@@ -13,7 +13,7 @@ import { scanVibeAuthAst } from "../src/collectors/sec-vibe-auth.js";
 import { scanWebhookSignature } from "../src/collectors/sec-webhook.js";
 import { analyzeScorecardTrend } from "../src/collectors/telemetry-trends.js";
 
-describe("@arx/collectors-pro security, ops, and telemetry collectors", () => {
+describe("@arx-hq/collectors-pro security, ops, and telemetry collectors", () => {
   it("SEC-04 flags unauthenticated API routes and Server Actions as blocker while passing authenticated ones", () => {
     const unprotected =
       "export async function POST(req: Request) { return Response.json(await req.json()); }\n";

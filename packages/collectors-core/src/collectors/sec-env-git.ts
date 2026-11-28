@@ -3,7 +3,7 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
   type MetricFinding,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { runExternalCommand } from "../utils/exec.js";
 import { pathExists, readTextIfExists } from "../utils/files.js";
 

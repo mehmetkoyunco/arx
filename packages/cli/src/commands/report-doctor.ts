@@ -1,13 +1,13 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { detectEnvironment } from "@arx/adapters";
-import { EXIT_CODES, type ExitCode } from "@arx/contracts";
+import { detectEnvironment } from "@arx-hq/adapters";
+import { EXIT_CODES, type ExitCode } from "@arx-hq/contracts";
 import {
   computeSha256,
   loadArxConfig,
   loadManifest,
   readLatestScorecard,
-} from "@arx/core";
+} from "@arx-hq/core";
 import type { ParsedCliArgs } from "../args.js";
 import { renderCertificateHtml } from "../certificate.js";
 import { renderHtmlReport, renderMarkdownReport } from "../formatters.js";

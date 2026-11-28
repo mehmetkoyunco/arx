@@ -4,7 +4,7 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
   type MetricFinding,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { isSuppressedAtLine, SQL_EXT, walkFiles } from "../utils/walk.js";
 
 const CREATE_TABLE_REGEX =

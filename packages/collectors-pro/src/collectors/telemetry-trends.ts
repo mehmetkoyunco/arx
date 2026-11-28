@@ -6,7 +6,7 @@ import {
   type MetricFinding,
   type ScorecardSnapshot,
   ScorecardSnapshotSchema,
-} from "@arx/contracts";
+} from "@arx-hq/contracts";
 import { readTextIfExists } from "../utils/walk.js";
 
 export interface TelemetrySummary {

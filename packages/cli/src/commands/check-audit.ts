@@ -1,9 +1,9 @@
-import { detectEnvironment } from "@arx/adapters";
-import { createBrowserCollectors } from "@arx/collectors-browser";
-import { createCoreCollectors } from "@arx/collectors-core";
-import { createProCollectors } from "@arx/collectors-pro";
-import type { ExitCode } from "@arx/contracts";
-import { loadArxConfig, runOrchestrator } from "@arx/core";
+import { detectEnvironment } from "@arx-hq/adapters";
+import { createBrowserCollectors } from "@arx-hq/collectors-browser";
+import { createCoreCollectors } from "@arx-hq/collectors-core";
+import { createProCollectors } from "@arx-hq/collectors-pro";
+import type { ExitCode } from "@arx-hq/contracts";
+import { loadArxConfig, runOrchestrator } from "@arx-hq/core";
 import type { ParsedCliArgs } from "../args.js";
 import { formatCheckTerminalOutput } from "../formatters.js";
 import type { CliIo } from "../types.js";

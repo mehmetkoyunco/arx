@@ -1,4 +1,4 @@
-import { ARX_SCHEMA_VERSION, type CollectorPlugin } from "@arx/contracts";
+import { ARX_SCHEMA_VERSION, type CollectorPlugin } from "@arx-hq/contracts";
 import {
   type BrowserProbe,
   createPlaywrightBrowserProbe,

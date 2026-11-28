@@ -1,4 +1,4 @@
-import { ARX_SCHEMA_VERSION } from "@arx/contracts";
+import { ARX_SCHEMA_VERSION } from "@arx-hq/contracts";
 
 export const ADAPTERS_SCHEMA_VERSION = ARX_SCHEMA_VERSION;
 
