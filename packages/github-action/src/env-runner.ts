@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { MATURITY_MODES, PROFILES, TIERS } from "@arx-hq/contracts";
-import { type GithubActionResult, runGithubAction } from "./index.js";
+import { type GithubActionResult, runGithubAction } from "./runner.js";
 
 function readInput(
   env: Record<string, string | undefined>,
