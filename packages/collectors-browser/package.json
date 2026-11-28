@@ -1,6 +1,6 @@
 {
   "name": "@arx/collectors-browser",
-  "version": "0.1.0-alpha.0",
+  "version": "0.4.0-alpha.0",
   "description": "Optional Wave 2 DESIGN, UX_A11Y, PERF, and SEO collectors for Arx",
   "license": "MIT",
   "type": "module",
@@ -38,5 +38,16 @@
     "playwright": {
       "optional": true
     }
-  }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "arx",
+    "ai-coding",
+    "quality-gate",
+    "security",
+    "mcp",
+    "static-analysis"
+  ]
 }

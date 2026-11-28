@@ -20,5 +20,6 @@ export default defineArxConfig({
     ".arx/**",
     "node_modules/**",
     "tests/fixtures/**",
+    "examples/**",
   ],
 });

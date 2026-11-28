@@ -1,3 +1,4 @@
+import { ARX_VERSION } from "@arx/contracts";
 import { describe, expect, it } from "vitest";
 import { runCli } from "../src/index.js";
 
@@ -12,7 +13,7 @@ describe("@arx/cli bootstrap", () => {
     });
 
     expect(code).toBe(0);
-    expect(out[0]).toContain("arx 0.1.0-alpha.0");
+    expect(out[0]).toContain(`arx ${ARX_VERSION}`);
     expect(err).toHaveLength(0);
   });
 

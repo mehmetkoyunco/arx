@@ -26,5 +26,5 @@
     "apps/*/tsup.config.ts",
     "tests/integration/**/*.ts"
   ],
-  "exclude": ["node_modules", "**/dist/**", "tests/fixtures"]
+  "exclude": ["node_modules", "**/dist/**", "tests/fixtures", "examples"]
 }

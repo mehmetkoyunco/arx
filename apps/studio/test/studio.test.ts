@@ -88,7 +88,26 @@ describe("@arx/studio local cockpit HTTP API, interview wizard, and certificate"
       expect(certRes.status).toBe(200);
       const certHtml = await certRes.text();
       expect(certHtml).toContain("VERIFIED PRODUCTION READY");
+      expect(certHtml).toContain("Print / Save PDF");
       expect(certHtml).toContain("SHA-256:");
+
+      await writeFile(path.join(dir, ".env"), "LOCAL_DEV=1\n", "utf8");
+      await writeFile(
+        path.join(dir, "src/env.ts"),
+        "export const stripeKey = process.env.STRIPE_SECRET_KEY;\n",
+        "utf8",
+      );
+      const fixRes = await fetch(`${handle.url}/api/fix`, { method: "POST" });
+      expect(fixRes.status).toBe(200);
+      const fixPayload = (await fixRes.json()) as {
+        fixes: { id: string }[];
+      };
+      expect(fixPayload.fixes.map((f) => f.id).sort()).toEqual([
+        "OPS-02",
+        "SEC-02",
+      ]);
+      const envEx = await readFile(path.join(dir, ".env.example"), "utf8");
+      expect(envEx).toContain("STRIPE_SECRET_KEY=");
     } finally {
       await handle.close();
     }

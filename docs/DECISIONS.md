@@ -119,6 +119,20 @@ All significant architectural, tooling, schema, and trade-off decisions are reco
 - **Consequences:**
   - Instant startup (`< 100ms`), zero external CDN or frontend framework bloat, strict local-first security (`127.0.0.1` binding + security headers), and straightforward future wrapping in Tauri or Arx Cloud.
 
+---
+
+## ADR-009: npm Package Scope Verification & Public Release Metadata (`v0.4.0-alpha.0`)
+
+- **Date:** 2026-11-28
+- **Status:** Accepted
+- **Context:** Before publishing OSS packages to npm, registry availability must be verified per Master Spec Section 5.2.
+- **Decision:**
+  - Live registry check confirmed unscoped `arx` and `arx-cli` are taken (HTTP 200), while `@arx/cli`, `@arx/core`, and fallback `@arx-hq/cli` return HTTP 404.
+  - Keep internal workspace scope `@arx/*` and CLI binary name `arx` locked to the Immutable Naming Contract; add `publishConfig: { access: "public" }` and release metadata across all workspace packages, reserving `@arx-hq/*` solely as a publish-time scope fallback if the `@arx` npm organization is unavailable.
+- **Consequences:**
+  - Clean `pnpm pack` tarballs and automated GitHub Release / npm provenance publishing via `.github/workflows/release.yml`.
+
+
 
 
 

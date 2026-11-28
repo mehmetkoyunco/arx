@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
-  "arxVersion": "0.1.0-alpha.0",
-  "timestamp": "2026-11-28T12:35:07.709Z",
-  "gitCommit": "e8652f746d2fd6272cc75374aaddb47c78ca331d",
+  "arxVersion": "0.4.0-alpha.0",
+  "timestamp": "2026-11-28T16:07:25.981Z",
+  "gitCommit": "0cccdbe76498271ebb2e5e938e4524b70cf5d0be",
   "profile": "cli",
   "mode": "production",
   "status": "green",
@@ -143,12 +143,12 @@
   "findings": [
     {
       "id": "TEL-01",
-      "fingerprint": "cc0edd17d3e751874b81ea83bbd893385926d24f3cd2a132ae36b37d57bf24b1",
+      "fingerprint": "eeaa8f4254e2698678ddd6db28f8a1fbbd755c04aebd2b611b6af3181847523e",
       "pillar": "TELEMETRY",
       "tier": "T2",
       "severity": "info",
-      "title": "PRI trend: 100/100 (+0) across 7 run(s)",
-      "plainSummary": "Tracked 7 verification run(s); latest PRI is 100/100 (+0 vs previous).",
+      "title": "PRI trend: 100/100 (+0) across 9 run(s)",
+      "plainSummary": "Tracked 9 verification run(s); latest PRI is 100/100 (+0 vs previous).",
       "evidence": {
         "file": ".arx/history.jsonl"
       },
@@ -158,12 +158,12 @@
     },
     {
       "id": "TEL-02",
-      "fingerprint": "69021adf26485ccbc16c3586783208fcd27facabf7f0e12894d575ccac38cf28",
+      "fingerprint": "6b2a3f818e3631f30242563dee0c8cfa49752ea12b6f699e33b0b3d76c1449b8",
       "pillar": "TELEMETRY",
       "tier": "T2",
       "severity": "info",
-      "title": "Regression rate: 17%",
-      "plainSummary": "17% of recorded transitions lowered quality or broke a previously green gate.",
+      "title": "Regression rate: 13%",
+      "plainSummary": "13% of recorded transitions lowered quality or broke a previously green gate.",
       "evidence": {
         "file": ".arx/history.jsonl"
       },
@@ -173,5 +173,5 @@
     }
   ],
   "repairQueue": [],
-  "durationMs": 53157
+  "durationMs": 40690
 }

@@ -1,6 +1,6 @@
 {
   "name": "@arx/collectors-core",
-  "version": "0.1.0-alpha.0",
+  "version": "0.4.0-alpha.0",
   "description": "Wave 1 T1/T2 metric collectors (CODE, ARCH, TEST, SEC-Free, OPS) for Arx",
   "license": "MIT",
   "type": "module",
@@ -27,5 +27,16 @@
     "@arx/contracts": "workspace:*",
     "execa": "^9.6.0",
     "typescript": "^5.9.0"
-  }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "arx",
+    "ai-coding",
+    "quality-gate",
+    "security",
+    "mcp",
+    "static-analysis"
+  ]
 }

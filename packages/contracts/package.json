@@ -1,6 +1,6 @@
 {
   "name": "@arx/contracts",
-  "version": "0.1.0-alpha.0",
+  "version": "0.4.0-alpha.0",
   "description": "Shared Zod schemas, domain contracts, and configuration helpers for Arx",
   "license": "MIT",
   "type": "module",
@@ -25,5 +25,16 @@
   },
   "dependencies": {
     "zod": "^4.6.7"
-  }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "arx",
+    "ai-coding",
+    "quality-gate",
+    "security",
+    "mcp",
+    "static-analysis"
+  ]
 }

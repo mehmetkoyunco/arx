@@ -1,6 +1,6 @@
 {
   "name": "@arx/adapters",
-  "version": "0.1.0-alpha.0",
+  "version": "0.4.0-alpha.0",
   "description": "Stack detection and idempotent AI coding agent adapters for Arx",
   "license": "MIT",
   "type": "module",
@@ -25,5 +25,16 @@
   },
   "dependencies": {
     "@arx/contracts": "workspace:*"
-  }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "arx",
+    "ai-coding",
+    "quality-gate",
+    "security",
+    "mcp",
+    "static-analysis"
+  ]
 }

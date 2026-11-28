@@ -23,6 +23,7 @@ import {
   runOrchestrator,
 } from "@arx/core";
 import { applyInterviewWizard } from "./interview.js";
+import { runStudioSafeFix } from "./safe-fix.js";
 import { renderStudioCockpitHtml } from "./ui-html.js";
 import { buildStudioViewModel, renderStudioRadarSvg } from "./view-model.js";
 
@@ -87,10 +88,11 @@ function renderStudioCertificatePage(scorecard: ScorecardSnapshot): string {
 
   const rows = PILLARS.map((p) => {
     const s = scorecard.pillarScores[p];
-    return `<tr><td>${p}</td><td>${s.status.toUpperCase()}</td><td>${s.score}/100</td><td>${s.counts.blocker}</td></tr>`;
+    const scoreCell = s.status === "skipped" ? "—" : `${s.score}/100`;
+    return `<tr><td>${p}</td><td>${s.status.toUpperCase()}</td><td>${scoreCell}</td><td>${s.counts.blocker}</td></tr>`;
   }).join("");
 
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>Arx Certificate</title><style>body{font-family:system-ui,sans-serif;max-width:820px;margin:2rem auto;padding:1.5rem;background:#0f172a;color:#f8fafc;border-radius:12px;}table{width:100%;border-collapse:collapse;margin-top:1rem;}th,td{border:1px solid #334155;padding:0.45rem;text-align:left;}</style></head><body><h1>Arx Production Quality &amp; Security Certificate</h1><p><strong>${badge}</strong> — PRI: <strong>${scorecard.overallScore}/100</strong></p><div>${radar}</div><table><thead><tr><th>Pillar</th><th>Status</th><th>Score</th><th>Blockers</th></tr></thead><tbody>${rows}</tbody></table><p style="font-family:monospace;font-size:0.8rem;word-break:break-all;">SHA-256: ${digest}</p></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>Arx Certificate</title><style>@page{size:A4;margin:14mm;}body{font-family:'Segoe UI',system-ui,sans-serif;max-width:820px;margin:1.5rem auto;padding:1.75rem;background:#0f172a;color:#f8fafc;border-radius:12px;}table{width:100%;border-collapse:collapse;margin-top:1rem;}th,td{border:1px solid #334155;padding:0.45rem;text-align:left;}.print-btn{background:#3b82f6;color:#fff;border:none;padding:0.5rem 1rem;border-radius:8px;font-weight:600;cursor:pointer;float:right;}@media print{body{background:#fff;color:#0f172a;margin:0;padding:0;}th,td{border-color:#cbd5e1;}.print-btn{display:none;}}</style></head><body><button class="print-btn" type="button" onclick="window.print()">Print / Save PDF</button><h1>Arx Production Quality &amp; Security Certificate</h1><p><strong>${badge}</strong> — PRI: <strong>${scorecard.overallScore}/100</strong></p><div>${radar}</div><table><thead><tr><th>Pillar</th><th>Status</th><th>Score</th><th>Blockers</th></tr></thead><tbody>${rows}</tbody></table><p style="font-family:monospace;font-size:0.8rem;word-break:break-all;">SHA-256: ${digest}</p></body></html>`;
 }
 
 async function buildStatePayload(rootDir: string) {
@@ -204,6 +206,35 @@ async function handleStudioRequest(
     });
 
     sendJson(res, 200, await buildStatePayload(rootDir));
+    return;
+  }
+
+  if (method === "POST" && reqPath === "/api/fix") {
+    const fixes = await runStudioSafeFix(rootDir);
+    const [env, config] = await Promise.all([
+      detectEnvironment(rootDir),
+      loadArxConfig(rootDir),
+    ]);
+    await runOrchestrator({
+      project: {
+        rootDir,
+        config,
+        stacks: env.stacks,
+        packageManager: env.packageManager,
+        hasGit: env.hasGit,
+      },
+      collectors: [
+        ...createCoreCollectors(),
+        ...createBrowserCollectors(),
+        ...createProCollectors(),
+      ],
+      tier: "T2",
+      ci: false,
+      persistState: true,
+      trackRepair: true,
+    });
+    const state = await buildStatePayload(rootDir);
+    sendJson(res, 200, { ...state, fixes });
     return;
   }
 

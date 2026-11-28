@@ -42,7 +42,7 @@ export default defineConfig({
       "apps/*/test/**/*.test.ts",
       "tests/integration/**/*.test.ts",
     ],
-    exclude: ["node_modules", "**/dist/**", "tests/fixtures/**"],
+    exclude: ["node_modules", "**/dist/**", "tests/fixtures/**", "examples/**"],
     passWithNoTests: false,
   },
 });

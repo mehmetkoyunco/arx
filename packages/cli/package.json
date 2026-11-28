@@ -1,6 +1,6 @@
 {
   "name": "@arx/cli",
-  "version": "0.1.0-alpha.0",
+  "version": "0.4.0-alpha.0",
   "description": "Thin command-line interface for Arx (arx init, check, audit, report, doctor, update)",
   "license": "MIT",
   "type": "module",
@@ -35,5 +35,16 @@
     "@arx/core": "workspace:*",
     "@arx/mcp": "workspace:*",
     "@arx/studio": "workspace:*"
-  }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "arx",
+    "ai-coding",
+    "quality-gate",
+    "security",
+    "mcp",
+    "static-analysis"
+  ]
 }

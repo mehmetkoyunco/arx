@@ -51,27 +51,29 @@ export function renderStudioCockpitHtml(projectName: string): string {
     </div>
     <div class="actions">
       <button id="btn-lang" class="secondary" type="button">TR / EN</button>
+      <button id="btn-fix" class="secondary" type="button">Güvenli Tamir</button>
       <button id="btn-check" type="button">Kontrolü Çalıştır</button>
-      <a class="btn secondary" href="/api/certificate" target="_blank" rel="noopener">Sertifika</a>
+      <a id="btn-cert" class="btn secondary" href="/api/certificate" target="_blank" rel="noopener">Sertifika / PDF</a>
     </div>
   </header>
 
   <main>
+    <div id="toast-bar" style="margin-bottom:0.85rem;font-size:0.88rem;color:#4ade80;"></div>
     <div class="tabs">
-      <button class="tab active" data-tab="cockpit" type="button">Trafik Işığı Kokpiti</button>
-      <button class="tab secondary" data-tab="interview" type="button">5 Soruluk Mülakat</button>
-      <button class="tab secondary" data-tab="preview" type="button">Çoklu Cihaz Önizleme</button>
+      <button id="tab-btn-cockpit" class="tab active" data-tab="cockpit" type="button">Trafik Işığı Kokpiti</button>
+      <button id="tab-btn-interview" class="tab secondary" data-tab="interview" type="button">5 Soruluk Mülakat</button>
+      <button id="tab-btn-preview" class="tab secondary" data-tab="preview" type="button">Çoklu Cihaz Önizleme</button>
     </div>
 
     <section id="tab-cockpit">
       <div id="gauges" class="gauges"></div>
       <div class="grid-2">
         <div class="card">
-          <h2 style="margin-top:0;">Öncelikli Tamir Kartları</h2>
+          <h2 id="heading-repairs" style="margin-top:0;">Öncelikli Tamir Kartları</h2>
           <div id="repair-list" style="color:var(--muted);">Yükleniyor...</div>
         </div>
         <div class="card" style="text-align:center;">
-          <h2 style="margin-top:0;">10 Eksenli Sağlık Radarı</h2>
+          <h2 id="heading-radar" style="margin-top:0;">10 Eksenli Sağlık Radarı</h2>
           <div id="radar-box"></div>
           <div id="publish-gate" style="margin-top:0.75rem;"></div>
         </div>
@@ -97,8 +99,8 @@ export function renderStudioCockpitHtml(projectName: string): string {
         <label>4. En kritik 2–3 kullanıcı akışı nedir?</label>
         <textarea name="coreFlows" rows="2" required placeholder="Örn: Kayıt/Giriş, Proje Oluşturma, Abonelik Ödemesi"></textarea>
         <label>5. Ana marka rengi ve olgunluk modu</label>
-        <div style="display:flex;gap:0.75rem;">
-          <input name="brandColor" type="color" value="#2563eb" style="width:80px;padding:0.2rem;" />
+        <div style="display:flex;gap:0.75rem;align-items:center;">
+          <input name="brandColor" type="color" value="#2563eb" style="width:80px;height:41px;padding:0.2rem;" />
           <select name="mode">
             <option value="production">Production (Standart Yayın)</option>
             <option value="prototype">Prototype (Hızlı Keşif)</option>
@@ -134,7 +136,48 @@ export function renderStudioCockpitHtml(projectName: string): string {
       return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     }
 
+    const I18N = {
+      tr: {
+        fix: "Güvenli Tamir",
+        check: "Kontrolü Çalıştır",
+        cert: "Sertifika / PDF",
+        tabCockpit: "Trafik Işığı Kokpiti",
+        tabInterview: "5 Soruluk Mülakat",
+        tabPreview: "Çoklu Cihaz Önizleme",
+        repairs: "Öncelikli Tamir Kartları",
+        radar: "10 Eksenli Sağlık Radarı",
+        gateOpen: "Yayın Kapısı AÇIK (0 Blocker)",
+        gateLocked: "Yayın Kapısı KİLİTLİ",
+        allClean: "0 bekleyen bulgu. Sistem yayına hazır!",
+        hintLabel: "Öneri: ",
+      },
+      en: {
+        fix: "Safe Fix",
+        check: "Run Check",
+        cert: "Certificate / PDF",
+        tabCockpit: "Traffic Light Cockpit",
+        tabInterview: "5-Question Interview",
+        tabPreview: "Multi-Device Preview",
+        repairs: "Prioritized Repair Cards",
+        radar: "10-Axis Health Radar",
+        gateOpen: "Publish Gate OPEN (0 Blocker)",
+        gateLocked: "Publish Gate LOCKED",
+        allClean: "0 actionable findings. Ready to ship!",
+        hintLabel: "Hint: ",
+      },
+    };
+
     function render() {
+      const t = I18N[lang];
+      document.getElementById("btn-fix").textContent = t.fix;
+      document.getElementById("btn-check").textContent = t.check;
+      document.getElementById("btn-cert").textContent = t.cert;
+      document.getElementById("tab-btn-cockpit").textContent = t.tabCockpit;
+      document.getElementById("tab-btn-interview").textContent = t.tabInterview;
+      document.getElementById("tab-btn-preview").textContent = t.tabPreview;
+      document.getElementById("heading-repairs").textContent = t.repairs;
+      document.getElementById("heading-radar").textContent = t.radar;
+
       if (!currentState) return;
       const vm = currentState.viewModel;
       const banner = document.getElementById("verdict-banner");
@@ -155,18 +198,18 @@ export function renderStudioCockpitHtml(projectName: string): string {
 
       document.getElementById("radar-box").innerHTML = vm.radarSvg;
       document.getElementById("publish-gate").innerHTML = vm.canPublish
-        ? '<span class="pill green">Yayın Kapısı AÇIK (0 Blocker)</span>'
-        : '<span class="pill red">Yayın Kapısı KİLİTLİ</span>';
+        ? '<span class="pill green">' + esc(t.gateOpen) + '</span>'
+        : '<span class="pill red">' + esc(t.gateLocked) + '</span>';
 
       const repairEl = document.getElementById("repair-list");
       if (vm.repairCards.length === 0) {
-        repairEl.innerHTML = '<p style="color:#4ade80;">0 bekleyen bulgu. Sistem yayına hazır!</p>';
+        repairEl.innerHTML = '<p style="color:#4ade80;">' + esc(t.allClean) + '</p>';
       } else {
         repairEl.innerHTML = vm.repairCards.map((c) =>
           '<div class="repair-item">' +
             '<div><span class="sev ' + esc(c.severity) + '">' + esc(c.severity) + '</span><strong>' + esc(c.id) + '</strong> <span style="color:#64748b;">(' + esc(c.location) + ')</span></div>' +
             '<div style="margin:0.35rem 0;">' + esc(c.plainSummary) + '</div>' +
-            '<div style="font-size:0.82rem;color:#94a3b8;">Öneri: ' + esc(c.repairHint) + '</div>' +
+            '<div style="font-size:0.82rem;color:#94a3b8;">' + esc(t.hintLabel) + esc(c.repairHint) + '</div>' +
           '</div>'
         ).join("");
       }
@@ -186,6 +229,26 @@ export function renderStudioCockpitHtml(projectName: string): string {
     document.getElementById("btn-lang").addEventListener("click", () => {
       lang = lang === "tr" ? "en" : "tr";
       render();
+    });
+
+    document.getElementById("btn-fix").addEventListener("click", async (ev) => {
+      const btn = ev.currentTarget;
+      btn.disabled = true;
+      btn.textContent = "Tamir Ediliyor...";
+      try {
+        const res = await fetch("/api/fix", { method: "POST" });
+        const data = await res.json();
+        currentState = data;
+        const count = Array.isArray(data.fixes) ? data.fixes.length : 0;
+        document.getElementById("toast-bar").textContent =
+          count > 0
+            ? "Güvenli tamir uygulandı: " + count + " iyileştirme tamamlandı ve kapı yeniden doğrulandı."
+            : "Güvenli tamir: otomatik düzeltilecek ek bulgu yok.";
+        render();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Güvenli Tamir";
+      }
     });
 
     document.getElementById("btn-check").addEventListener("click", async (ev) => {

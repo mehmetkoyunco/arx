@@ -107,7 +107,8 @@ export function renderCertificateHtml(
 
   const rows = PILLARS.map((pillar) => {
     const s = scorecard.pillarScores[pillar];
-    return `<tr><td><strong>${escapeHtml(pillar)}</strong></td><td>${escapeHtml(s.status.toUpperCase())}</td><td>${s.score}/100</td><td>${Math.round(s.weight * 100)}%</td><td>${s.counts.blocker}</td><td>${s.counts.critical}</td><td>${s.counts.high}</td></tr>`;
+    const scoreCell = s.status === "skipped" ? "—" : `${s.score}/100`;
+    return `<tr><td><strong>${escapeHtml(pillar)}</strong></td><td>${escapeHtml(s.status.toUpperCase())}</td><td>${scoreCell}</td><td>${Math.round(s.weight * 100)}%</td><td>${s.counts.blocker}</td><td>${s.counts.critical}</td><td>${s.counts.high}</td></tr>`;
   }).join("\n");
 
   return [

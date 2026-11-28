@@ -1,0 +1,14 @@
+{
+  "name": "vibe-saas-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "next": "15.0.0",
+    "react": "19.0.0"
+  },
+  "scripts": {
+    "test": "node -e \"console.log('smoke test ok')\"",
+    "build": "node -e \"console.log('build ok')\""
+  }
+}
