@@ -14,7 +14,9 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=20.0.0"
@@ -33,7 +35,13 @@
     "zod": "^4.6.7"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
   },
   "keywords": [
     "arx",
@@ -42,5 +50,15 @@
     "security",
     "mcp",
     "static-analysis"
-  ]
+  ],
+  "author": "Arx Contributors",
+  "homepage": "https://github.com/MehmetKoyun0/arx#readme",
+  "bugs": {
+    "url": "https://github.com/MehmetKoyun0/arx/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MehmetKoyun0/arx.git",
+    "directory": "apps/studio"
+  }
 }

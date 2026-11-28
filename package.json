@@ -4,6 +4,15 @@
   "private": true,
   "type": "module",
   "license": "MIT",
+  "author": "Arx Contributors",
+  "homepage": "https://github.com/MehmetKoyun0/arx#readme",
+  "bugs": {
+    "url": "https://github.com/MehmetKoyun0/arx/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MehmetKoyun0/arx.git"
+  },
   "packageManager": "pnpm@12.6.0",
   "engines": {
     "node": ">=20.0.0",
@@ -17,7 +26,11 @@
     "format": "biome format --write .",
     "test": "vitest run",
     "build": "pnpm -r build",
-    "verify": "pnpm check:docs && pnpm typecheck && pnpm lint && pnpm test && pnpm build"
+    "verify": "pnpm check:docs && pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "release:check": "node scripts/release-preflight.mjs",
+    "release:version": "node scripts/bump-version.mjs",
+    "release:dry-run": "node scripts/publish-npm.mjs --dry-run",
+    "release:publish": "node scripts/publish-npm.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",

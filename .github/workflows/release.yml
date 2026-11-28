@@ -4,14 +4,24 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run full preflight and npm publish --dry-run without creating a release"
+        type: boolean
+        default: true
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
   id-token: write
 
 jobs:
-  verify-and-pack:
-    name: Verify & Pack Release
+  verify-pack-publish:
+    name: Verify, Pack & Publish Release
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -36,24 +46,40 @@ jobs:
       - name: Run Arx self-dogfooding gate
         run: node packages/cli/dist/bin.js check --ci
 
-      - name: Pack release tarballs
-        run: |
-          mkdir -p release-artifacts
-          pnpm -r exec pnpm pack --pack-destination ../../release-artifacts
+      - name: Run release preflight (tag push)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: node scripts/release-preflight.mjs --expected-tag "${{ github.ref_name }}"
 
-      - name: Publish to npm (when NPM_TOKEN configured)
+      - name: Run release preflight (manual dispatch)
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/release-preflight.mjs
+
+      - name: Pack release tarballs and SHA256SUMS
+        run: node scripts/pack-release.mjs release-artifacts
+
+      - name: Publish packages to npm (Provenance + Topological Order)
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TRUSTED_PUBLISHING: ${{ vars.NPM_TRUSTED_PUBLISHING }}
+          IS_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
-          if [ -n "$NODE_AUTH_TOKEN" ]; then
-            pnpm -r publish --access public --no-git-checks --provenance
+          if [ "$IS_DRY_RUN" = "true" ]; then
+            echo "Manual dry-run requested; validating topological publish plan."
+            node scripts/publish-npm.mjs --dry-run
+          elif [ -n "$NODE_AUTH_TOKEN" ] || [ "$NPM_TRUSTED_PUBLISHING" = "true" ]; then
+            node scripts/publish-npm.mjs --provenance
           else
-            echo "NPM_TOKEN secret not configured; skipping npm registry publish."
+            echo "Neither NPM_TOKEN secret nor NPM_TRUSTED_PUBLISHING variable is configured."
+            echo "Running npm publish --dry-run to keep publish pipeline continuously verified."
+            node scripts/publish-npm.mjs --dry-run
           fi
 
       - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: true
-          files: release-artifacts/*.tgz
+          files: |
+            release-artifacts/*.tgz
+            release-artifacts/SHA256SUMS.txt

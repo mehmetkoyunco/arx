@@ -16,6 +16,7 @@ import {
 const IGNORED_ENV_KEYS = new Set([
   "NODE_ENV",
   "CI",
+  "GITHUB_ACTIONS",
   "PATH",
   "HOME",
   "USER",

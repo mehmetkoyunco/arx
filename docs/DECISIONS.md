@@ -132,6 +132,21 @@ All significant architectural, tooling, schema, and trade-off decisions are reco
 - **Consequences:**
   - Clean `pnpm pack` tarballs and automated GitHub Release / npm provenance publishing via `.github/workflows/release.yml`.
 
+---
+
+## ADR-010: Deterministic Monorepo npm Release Pipeline (Preflight, Topological Idempotent Publish & Provenance)
+
+- **Date:** 2026-11-28
+- **Status:** Accepted
+- **Context:** Publishing a 10-package TypeScript monorepo to npm with Sigstore `--provenance` fails or degrades UX if packages omit `repository` metadata, leak `workspace:*` or internal `@arx/source` export conditions, publish prereleases without an explicit `--tag`, omit per-package `README.md`/`LICENSE`, or fail halfway through a batch without idempotent retries.
+- **Decision:**
+  - Standardize `author`, `homepage`, `bugs`, `repository` (with exact monorepo `directory`), `README.md`, `LICENSE`, and `publishConfig.exports` across all 10 publishable packages.
+  - Implement pure Node.js release tooling (`scripts/release-lib.mjs`, `scripts/release-preflight.mjs`, `scripts/bump-version.mjs`, `scripts/pack-release.mjs`, `scripts/publish-npm.mjs`) with zero Bash dependencies:
+    - Tarball-level preflight inspection via built-in `node:zlib` + USTAR tar reader verifying zero `workspace:*` or `@arx/source` leaks and CLI `#!/usr/bin/env node` shebang.
+    - Kahn topological sort publishing `@arx/contracts` first through `@arx/cli` last, automatic dist-tag mapping (`alpha`/`beta`/`next`/`latest`), idempotent registry skip if a version is already live, `--provenance` support (both `NPM_TOKEN` and OIDC `NPM_TRUSTED_PUBLISHING`), and `SHA256SUMS.txt` generation.
+- **Consequences:**
+  - Reproducible, cross-platform one-command releases (`pnpm release:version` -> `pnpm release:check` -> `git tag && git push`) with Sigstore provenance badges and zero partial-publish recovery headaches.
+
 
 
 

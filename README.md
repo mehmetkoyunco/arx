@@ -1,5 +1,9 @@
 # Arx
 
+[![CI](https://github.com/MehmetKoyun0/arx/actions/workflows/ci.yml/badge.svg)](https://github.com/MehmetKoyun0/arx/actions/workflows/ci.yml)
+[![Release](https://github.com/MehmetKoyun0/arx/actions/workflows/release.yml/badge.svg)](https://github.com/MehmetKoyun0/arx/actions/workflows/release.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+
 > **360-degree deterministic software quality, security, and production-readiness harness for AI-assisted and human engineering teams.**
 
 Arx eliminates the *"code compiles, product is broken"* failure mode by unifying static analysis, architecture boundaries, tests, security, design/UX, performance, SEO, and operational readiness under a single deterministic scoring engine with **Blocker Hard Gates** and **Bounded Self-Healing**.
@@ -16,22 +20,29 @@ Arx eliminates the *"code compiles, product is broken"* failure mode by unifying
 
 ```bash
 # 1. Initialize memory docs, agent adapters, hooks, and CI
-npx arx init --profile saas-web
+npx @arx/cli init --profile saas-web
 
 # 2. Run the tiered quality gate (T1 + T2) and inspect the prioritized repair queue
-npx arx check
+npx @arx/cli check
 
 # 3. Apply safe, deterministic auto-fixes (format, .gitignore .env guard, .env.example sync)
-npx arx fix --safe
+npx @arx/cli fix --safe
 
 # 4. Generate a shareable report or printable Production Certificate
-npx arx report --format certificate --out arx-certificate.html
+npx @arx/cli report --format certificate --out arx-certificate.html
 
 # 5. Diagnose harness health, safely upgrade rules, start MCP server, or launch Arx Studio Local
-npx arx doctor
-npx arx update
-npx arx mcp
-npx arx ui
+npx @arx/cli doctor
+npx @arx/cli update
+npx @arx/cli mcp
+npx @arx/cli ui
+```
+
+Or install globally for the short `arx` binary:
+
+```bash
+npm install -g @arx/cli
+arx check
 ```
 
 ## CLI Exit Codes

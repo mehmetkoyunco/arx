@@ -19,10 +19,11 @@
 
 ## Completed Milestones
 - [x] Waves 1–4 (`v0.1.0`..`v0.4.0-alpha.0`): 10 packages, 28 collectors, MCP, GH Action, Certificate, Studio Local
-- [x] OSS Release Kit & GitHub Publish: 6/6 CI matrix (`ubuntu`/`macos`/`windows` x Node 20/22) GREEN
+- [x] GitHub Publish & CI: `MehmetKoyun0/arx` live, 6/6 OS×Node CI matrix GREEN, `v0.4.0-alpha.0` Release published
+- [x] npm Release Pipeline (`ADR-010`): metadata/README/LICENSE, tarball preflight, topological idempotent publish & provenance
 
 ## Next Up
-- [ ] Optional: configure `NPM_TOKEN` repo secret to auto-publish `@arx/*` packages to npm with provenance
+- [ ] Claim `@arx` npm org, add `NPM_TOKEN` (or OIDC) to GitHub Secrets, and cut `v0.4.0-alpha.1` live npm release
 
 ## Active Risks / Blockers
 - Unscoped `arx` is taken on npm (`ADR-009`); publish under `@arx/*` (or `@arx-hq/*`).
