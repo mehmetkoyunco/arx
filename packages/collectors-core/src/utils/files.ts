@@ -1,62 +1,19 @@
 import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { parseInlineIgnore } from "@arx-hq/contracts";
+import {
+  ALWAYS_IGNORED_DIRS,
+  createPathIgnoreMatcher,
+  parseInlineIgnore,
+  toPosixPath,
+} from "@arx-hq/contracts";
 
-const ALWAYS_IGNORED_DIRS = new Set([
-  ".git",
-  "node_modules",
-  "dist",
-  ".next",
-  "coverage",
-  ".arx",
-]);
-
-export function toPosixPath(filePath: string): string {
-  return filePath.replace(/\\/g, "/");
-}
-
-function globToRegex(pattern: string): RegExp {
-  const normalized = toPosixPath(pattern).replace(/^\.\//, "");
-  let regex = "^";
-  for (let i = 0; i < normalized.length; i += 1) {
-    const ch = normalized[i];
-    const next = normalized[i + 1];
-    if (ch === "*" && next === "*") {
-      if (normalized[i + 2] === "/") {
-        regex += "(?:.*/)?";
-        i += 2;
-      } else {
-        regex += ".*";
-        i += 1;
-      }
-      continue;
-    }
-    if (ch === "*") {
-      regex += "[^/]*";
-      continue;
-    }
-    if (ch === "?") {
-      regex += "[^/]";
-      continue;
-    }
-    if (ch && /[.+^${}()|[\]\\]/.test(ch)) {
-      regex += `\\${ch}`;
-      continue;
-    }
-    regex += ch ?? "";
-  }
-  regex += "$";
-  return new RegExp(regex);
-}
+export { toPosixPath };
 
 export function createIgnoreMatcher(
   ignorePaths: readonly string[],
-): (relPosixPath: string) => boolean {
-  const matchers = ignorePaths.map((pattern) => globToRegex(pattern));
-  return (relPosixPath: string) => {
-    const clean = toPosixPath(relPosixPath).replace(/^\.\//, "");
-    return matchers.some((regex) => regex.test(clean));
-  };
+  gitignoreContent?: string,
+): (relPosixPath: string, isDir?: boolean) => boolean {
+  return createPathIgnoreMatcher(ignorePaths, gitignoreContent);
 }
 
 export interface WalkOptions {
@@ -66,7 +23,13 @@ export interface WalkOptions {
 }
 
 export async function walkFiles(options: WalkOptions): Promise<string[]> {
-  const isIgnored = createIgnoreMatcher(options.ignorePaths);
+  const gitignoreContent =
+    (await readTextIfExists(path.resolve(options.rootDir, ".gitignore"))) ??
+    undefined;
+  const isIgnored = createPathIgnoreMatcher(
+    options.ignorePaths,
+    gitignoreContent,
+  );
   const results: string[] = [];
 
   async function visit(currentDir: string): Promise<void> {
@@ -78,11 +41,7 @@ export async function walkFiles(options: WalkOptions): Promise<string[]> {
       const relPosix = toPosixPath(path.relative(options.rootDir, absPath));
 
       if (entry.isDirectory()) {
-        if (
-          ALWAYS_IGNORED_DIRS.has(entry.name) ||
-          isIgnored(relPosix) ||
-          isIgnored(`${relPosix}/`)
-        ) {
+        if (ALWAYS_IGNORED_DIRS.has(entry.name) || isIgnored(relPosix, true)) {
           continue;
         }
         await visit(absPath);
@@ -93,7 +52,7 @@ export async function walkFiles(options: WalkOptions): Promise<string[]> {
         continue;
       }
 
-      if (isIgnored(relPosix)) {
+      if (isIgnored(relPosix, false)) {
         continue;
       }
 

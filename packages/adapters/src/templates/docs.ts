@@ -21,7 +21,7 @@ export function renderArxConfigArtifact(
     "    stopOnRepeatedFingerprint: true,",
     "    createCheckpointBranch: true,",
     "  },",
-    '  ignorePaths: ["dist/**", ".next/**", "coverage/**", ".arx/**", "node_modules/**"],',
+    '  ignorePaths: ["dist/**", "build/**", "out/**", ".next/**", ".test-dist/**", "coverage/**", ".arx/**", ".claude/worktrees/**", ".worktrees/**", "node_modules/**"],',
     "});",
     "",
   ].join("\n");

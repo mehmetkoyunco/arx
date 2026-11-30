@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0.0",
+  "attempts": 0,
+  "maxAttempts": 3,
+  "lastFingerprints": [],
+  "repeatedFingerprints": [],
+  "escalated": false,
+  "updatedAt": "2026-11-29T17:46:30.336Z"
+}

@@ -109,7 +109,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - uses: mehmetkoyunco/arx@v0.4.0
+      - uses: mehmetkoyunco/arx@v0.4.1
         with:
           profile: saas-web
           mode: production

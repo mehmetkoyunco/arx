@@ -4,6 +4,14 @@ All notable changes to **Arx** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] — 2026-11-30
+
+### Fixed & Improved (Real-World Worktree & `.gitignore` Noise Elimination)
+- **Unified Ignore & `.gitignore` Engine (`ADR-013`):** Centralized `ALWAYS_IGNORED_DIRS`, `ALWAYS_IGNORED_PREFIXES`, `parseGitignoreRules()`, and `createPathIgnoreMatcher()` in `@arx-hq/contracts` and wired all three collector walkers (`@arx-hq/collectors-core`, `@arx-hq/collectors-browser`, `@arx-hq/collectors-pro`) to respect `<rootDir>/.gitignore` automatically (including negation rules `!pattern`).
+- **AI Agent Worktree & Build Artifact Exclusions:** Added `.claude/worktrees/**`, `.worktrees/**`, `.test-dist/**`, `build/**`, `out/**`, `.nuxt/**`, `.svelte-kit/**`, `.turbo/**`, `.vercel/**`, and `.cache/**` to default ignore rules so duplicate worktrees and compiled test outputs never inflate findings.
+- **Root-Anchored `.env` Guard:** Extended `SEC-02` `.gitignore` detection to recognize root-anchored `/.env` entries alongside `.env`, `.env*`, and `.env.*`.
+- **Architecture Cleanup:** Removed barrel circular import between `packages/github-action/src/index.ts` and `env-runner.ts` via extracted `runner.ts` (`ARCH-02` `100/100`).
+
 ## [0.4.0] — 2026-11-28
 
 ### Added & Improved (First Stable Release — Waves 1–4 Complete)

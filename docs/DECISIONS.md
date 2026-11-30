@@ -174,6 +174,20 @@ All significant architectural, tooling, schema, and trade-off decisions are reco
 - **Consequences:**
   - External users can adopt `uses: mehmetkoyunco/arx@v0.4.0` in 3 lines with zero committed build bloat in git and zero Node 20 runner deprecation warnings.
 
+---
+
+## ADR-013: Unified `.gitignore` & AI Agent Worktree Filtering Across All Collector Walkers (`v0.4.1`)
+
+- **Date:** 2026-11-30
+- **Status:** Accepted
+- **Context:** Real-world dogfooding of `@arx-hq/cli@0.4.0` on repositories using Claude Code worktrees (`.claude/worktrees/*`) and compiled test output folders (`.test-dist/`) caused duplicate findings across temporary worktrees and gitignored build artifacts, while the three collector packages (`collectors-core`, `collectors-browser`, `collectors-pro`) duplicated ignore glob logic.
+- **Decision:**
+  - Centralize `ALWAYS_IGNORED_DIRS`, `ALWAYS_IGNORED_PREFIXES` (`.claude/worktrees`), `parseGitignoreRules()`, and `createPathIgnoreMatcher()` in `@arx-hq/contracts/src/ignore.ts` (zero external dependencies, pure ESM).
+  - Expand `DEFAULT_IGNORE_PATHS` with `.claude/worktrees/**`, `.worktrees/**`, `.test-dist/**`, `build/**`, `out/**`, `.nuxt/**`, `.svelte-kit/**`, `.turbo/**`, `.vercel/**`, and `.cache/**`.
+  - Wire all three collector walkers (`collectors-core`, `collectors-browser`, `collectors-pro`) to respect `<rootDir>/.gitignore` automatically (preserving `includeBuildDirs: true` for bundle-size analysis in `perf-bundle.ts` and direct `.env` git-protection checks in `sec-env-git.ts`).
+- **Consequences:**
+  - Zero duplicate worktree/build-artifact noise across real-world repos, smaller DRY walker implementations, and full `.gitignore` parity across Windows, macOS, and Linux.
+
 
 
 

@@ -17,9 +17,19 @@ export const DEFAULT_VIEWPORTS: ViewportConfig[] = [
 
 export const DEFAULT_IGNORE_PATHS: string[] = [
   "dist/**",
+  "build/**",
+  "out/**",
   ".next/**",
+  ".nuxt/**",
+  ".svelte-kit/**",
+  ".turbo/**",
+  ".vercel/**",
+  ".cache/**",
+  ".test-dist/**",
   "coverage/**",
   ".arx/**",
+  ".claude/worktrees/**",
+  ".worktrees/**",
   "node_modules/**",
 ];
 

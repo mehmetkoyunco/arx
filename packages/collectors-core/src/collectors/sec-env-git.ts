@@ -34,7 +34,10 @@ export function gitignoreCoversEnv(gitignoreContent: string): boolean {
     .some(
       (line) =>
         !line.startsWith("#") &&
-        (line === ".env" || line === ".env*" || line === ".env.*"),
+        (line === ".env" ||
+          line === "/.env" ||
+          line === ".env*" ||
+          line === ".env.*"),
     );
 }
 
