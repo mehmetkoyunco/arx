@@ -24,6 +24,10 @@ const ENTRYPOINT_BASENAMES = new Set([
   "middleware",
 ]);
 
+const JSON_EXTENSIONS = new Set([".json"]);
+const SCRIPT_FILE_REF_REGEX =
+  /(?:^|[\s"'=])((?:\.{0,2}\/)?[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*\.(?:[cm]?[jt]sx?))(?=$|[\s"';&|)])/g;
+
 export function extractRelativeSpecifiers(
   filePath: string,
   content: string,
@@ -102,6 +106,65 @@ export function resolveLocalImport(
   return null;
 }
 
+function collectPackageJsonStrings(value: unknown, out: string[]): void {
+  if (typeof value === "string") {
+    out.push(value);
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      collectPackageJsonStrings(item, out);
+    }
+    return;
+  }
+  if (typeof value === "object" && value !== null) {
+    for (const nested of Object.values(value)) {
+      collectPackageJsonStrings(nested, out);
+    }
+  }
+}
+
+export function extractPackageJsonReferencedFiles(
+  pkgRelFile: string,
+  rawJson: string,
+  allFilesSet: ReadonlySet<string>,
+): string[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    return [];
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    return [];
+  }
+
+  const record = parsed as Record<string, unknown>;
+  const candidates: string[] = [];
+  for (const field of ["scripts", "main", "module", "bin", "exports"]) {
+    if (field in record) {
+      collectPackageJsonStrings(record[field], candidates);
+    }
+  }
+
+  const resolved: string[] = [];
+  for (const text of candidates) {
+    SCRIPT_FILE_REF_REGEX.lastIndex = 0;
+    let match = SCRIPT_FILE_REF_REGEX.exec(text);
+    while (match !== null) {
+      const token = match[1];
+      if (token) {
+        const hit = resolveLocalImport(pkgRelFile, token, allFilesSet);
+        if (hit) {
+          resolved.push(hit);
+        }
+      }
+      match = SCRIPT_FILE_REF_REGEX.exec(text);
+    }
+  }
+  return resolved;
+}
+
 function isLikelyEntrypoint(relFile: string): boolean {
   const posix = toPosixPath(relFile);
   if (
@@ -158,6 +221,25 @@ export function createCodeDeadCollector(): CollectorPlugin {
         }
       }
 
+      const jsonFiles = await walkFiles({
+        rootDir: ctx.rootDir,
+        ignorePaths: ctx.config.ignorePaths,
+        extensions: JSON_EXTENSIONS,
+      });
+      for (const relJson of jsonFiles) {
+        if (path.posix.basename(relJson) !== "package.json") {
+          continue;
+        }
+        const raw = await readFile(path.resolve(ctx.rootDir, relJson), "utf8");
+        for (const hit of extractPackageJsonReferencedFiles(
+          relJson,
+          raw,
+          allSet,
+        )) {
+          importedSet.add(hit);
+        }
+      }
+
       const findings: MetricFinding[] = [];
       for (const relFile of files) {
         if (isLikelyEntrypoint(relFile) || importedSet.has(relFile)) {
@@ -175,10 +257,10 @@ export function createCodeDeadCollector(): CollectorPlugin {
           tier: "T2",
           severity: "low",
           title: `Unreferenced source file: ${relFile}`,
-          plainSummary: `${relFile} is never imported by any module or test.`,
+          plainSummary: `Observed: ${relFile} is not imported by any module/test or referenced by any package.json script/entrypoint.`,
           evidence: { file: relFile },
           autoFixable: false,
-          repairHint: `Import ${relFile} where needed or remove dead code file.`,
+          repairHint: `Import ${relFile} where needed, reference it in package.json, or remove dead code file.`,
           collector: "code-dead-files",
         });
       }

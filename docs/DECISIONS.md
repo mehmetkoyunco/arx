@@ -188,6 +188,27 @@ All significant architectural, tooling, schema, and trade-off decisions are reco
 - **Consequences:**
   - Zero duplicate worktree/build-artifact noise across real-world repos, smaller DRY walker implementations, and full `.gitignore` parity across Windows, macOS, and Linux.
 
+---
+
+## ADR-014: Evidence-Calibrated Severity & Actionable Repair Precision (`v0.4.2`)
+
+- **Date:** 2026-11-30
+- **Status:** Accepted
+- **Context:** Real-world controlled auditing on `Bağlam 1.0.6` (`commit a6b5822`) showed that while Arx `0.4.1` is deterministic, several collectors conflated pattern matching with release-blocking impact or emitted unsafe repair advice:
+  1. `SEC-01` blocked on wholly-placeholder provider strings (`sk-proj-placeholder-example-value`), making release pass/fail depend on literal vs concatenated syntax.
+  2. `UX-02` suggested turning event-barrier containers (`onClick={(ev) => ev.stopPropagation()}` wrapping `<button>`s) into `<button>` (producing invalid nested buttons), while simultaneously allowing incomplete `role="button"` (without `tabIndex` or keyboard handler) to silence the check.
+  3. `CODE-04` assigned uniform `high` severity to best-effort fallback/cleanup catches, silent DB write failures, and test-helper `any`.
+  4. `OPS-02` flagged OS variables (`APPDATA`, `XDG_CONFIG_HOME`) and claimed variables documented in `README*` were "undocumented".
+  5. `CODE-05` ignored sub-package `package.json#scripts` references (`site/scripts/check.mjs`), and `ARCH-03` did not surface stale explicit published-version claims in `docs/STATUS.md`.
+- **Decision:**
+  - `SEC-01`: Require non-placeholder payload evidence before blocking (wholly-placeholder separator-delimited dictionary words do not block; partial placeholder words combined with random tokens still block; `test/` is never blanket-exempted).
+  - `UX-02`: Ignore `stopPropagation()`/`preventDefault()`-only containers; require all three (`role`, `tabIndex`, and `onKeyDown`/`onKeyUp`/`onKeyPress`) on real action non-interactive tags; never suggest wrapping interactive descendants in `<button>`.
+  - `CODE-04`: Calibrate empty `catch` on best-effort probe/cleanup/launch fallbacks and test-helper `any` to `medium`, keeping persistence/write/false-success empty catches and production `any` at `high`.
+  - `OPS-02`: Exclude standard OS/XDG/Windows/CI runtime env vars and top-level `test/` paths; inspect `README*.md` and `docs/*.md` to downgrade doc-covered `.env.example` gaps to `low` with honest titles.
+  - `CODE-05` & `ARCH-03`: Include all `**/package.json` `scripts`/`main`/`module`/`bin`/`exports` file references in dead-code reachability, and flag explicit stale published-version claims in `docs/STATUS.md`.
+- **Consequences:**
+  - Higher signal-to-noise ratio, safer a11y suggestions, transparent observation vs impact wording, and direct regression coverage for every acceptance criterion.
+
 
 
 

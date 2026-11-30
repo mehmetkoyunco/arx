@@ -111,6 +111,7 @@ export async function readTextIfExists(
 
 export interface PackageJsonShape {
   readonly name?: string;
+  readonly version?: string;
   readonly main?: string;
   readonly bin?: string | Record<string, string>;
   readonly scripts?: Record<string, string>;

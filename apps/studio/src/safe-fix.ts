@@ -65,9 +65,11 @@ export async function runStudioSafeFix(
   for (const relFile of files) {
     if (
       relFile.endsWith(".d.ts") ||
+      relFile.startsWith("test/") ||
+      relFile.startsWith("tests/") ||
       relFile.includes("/test/") ||
       relFile.includes("/tests/") ||
-      /\.test\.[a-z]+$/.test(relFile)
+      /\.(?:test|spec)\.[a-z]+$/.test(relFile)
     ) {
       continue;
     }

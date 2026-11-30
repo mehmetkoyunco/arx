@@ -1,6 +1,6 @@
 {
   "name": "@arx-hq/cli",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Thin command-line interface for Arx (arx init, check, audit, report, doctor, update)",
   "license": "MIT",
   "type": "module",

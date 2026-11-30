@@ -9,10 +9,105 @@ import ts from "typescript";
 import {
   isSuppressedAtLine,
   TS_JS_EXTENSIONS,
+  toPosixPath,
   walkFiles,
 } from "../utils/files.js";
 
 const TODO_COMMENT_REGEX = /\b(?:TODO|FIXME)\b/;
+
+const CRITICAL_TRY_PATH_REGEX =
+  /\b(?:writeFile|writeFileSync|appendFile|appendFileSync|save|insert|update|delete|drop|query|exec|prepare|run|commit|transaction|fetch|post|put|patch|send|json|writeHead|setHeader|auth|verify|sign|charge|pay|encrypt|decrypt)\s*\(/i;
+
+const BEST_EFFORT_TRY_PATH_REGEX =
+  /\b(?:stat(?:Sync)?|lstat(?:Sync)?|access(?:Sync)?|exists(?:Sync)?|unlink(?:Sync)?|rm(?:Sync)?|rmdir(?:Sync)?|close[A-Za-z0-9_]*|destroy[A-Za-z0-9_]*|end|kill|open[A-Za-z0-9_]*|launch[A-Za-z0-9_]*|spawn[A-Za-z0-9_]*|execFile[A-Za-z0-9_]*|focus|blur|scrollIntoView|clipboard|localStorage|sessionStorage|JSON\.parse)\b/i;
+
+const FALSE_SUCCESS_AFTER_TRY_REGEX =
+  /return\s+(?:true|\{[^}]*(?:ok\s*:\s*true|saved\s*:\s*true|success\s*:\s*true))|status\(\s*20\d\s*\)|["'](?:saved|ok|success)["']/i;
+
+function isTestOrHelperFile(relFile: string): boolean {
+  const posix = toPosixPath(relFile);
+  return (
+    posix.startsWith("test/") ||
+    posix.startsWith("tests/") ||
+    posix.includes("/test/") ||
+    posix.includes("/tests/") ||
+    /\.(?:test|spec)\.[a-z]+$/.test(posix)
+  );
+}
+
+function getStatementsAfterTry(
+  tryStmt: ts.TryStatement,
+  sourceFile: ts.SourceFile,
+): string {
+  const parent = tryStmt.parent;
+  if (!ts.isBlock(parent) && !ts.isSourceFile(parent)) {
+    return "";
+  }
+  const stmts = parent.statements;
+  const idx = stmts.indexOf(tryStmt);
+  if (idx === -1 || idx + 1 >= stmts.length) {
+    return "";
+  }
+  return stmts
+    .slice(idx + 1, idx + 4)
+    .map((stmt) => stmt.getText(sourceFile))
+    .join("\n");
+}
+
+function classifyEmptyCatch(
+  catchNode: ts.CatchClause,
+  sourceFile: ts.SourceFile,
+): {
+  readonly severity: "high" | "medium";
+  readonly kind: string;
+  readonly label: string;
+  readonly impact: string;
+} {
+  const parent = catchNode.parent;
+  if (!ts.isTryStatement(parent)) {
+    return {
+      severity: "high",
+      kind: "empty-catch",
+      label: "Empty catch block",
+      impact:
+        "An empty error handler silently hides unexpected runtime failures.",
+    };
+  }
+
+  const tryText = parent.tryBlock.getText(sourceFile);
+  const afterText = getStatementsAfterTry(parent, sourceFile);
+  const hasCriticalOp = CRITICAL_TRY_PATH_REGEX.test(tryText);
+  const hasFalseSuccessAfter = FALSE_SUCCESS_AFTER_TRY_REGEX.test(afterText);
+  const hasBestEffortOp = BEST_EFFORT_TRY_PATH_REGEX.test(tryText);
+
+  if (hasCriticalOp || hasFalseSuccessAfter) {
+    return {
+      severity: "high",
+      kind: "empty-catch-critical-path",
+      label: "Empty catch swallows failure on write/state path",
+      impact:
+        "Failures during state/persistence/network work can silently lose data or report false success.",
+    };
+  }
+
+  if (hasBestEffortOp) {
+    return {
+      severity: "medium",
+      kind: "empty-catch-fallback",
+      label: "Empty catch swallows best-effort/cleanup error",
+      impact:
+        "Lower risk than write-path failures, but still hides unexpected exceptions on cleanup/probe/launch fallback paths.",
+    };
+  }
+
+  return {
+    severity: "high",
+    kind: "empty-catch",
+    label: "Empty catch block",
+    impact:
+      "An empty error handler silently hides unexpected runtime failures.",
+  };
+}
 
 export function scanSourceForAiSlop(
   relFile: string,
@@ -21,6 +116,7 @@ export function scanSourceForAiSlop(
 ): MetricFinding[] {
   const findings: MetricFinding[] = [];
   const lines = content.replace(/\r\n/g, "\n").split("\n");
+  const isTestFile = isTestOrHelperFile(relFile);
 
   if (lines.length > maxFileLines && !isSuppressedAtLine(lines, 1, "CODE-06")) {
     findings.push({
@@ -35,7 +131,7 @@ export function scanSourceForAiSlop(
       tier: "T1",
       severity: "medium",
       title: `File exceeds ${maxFileLines}-line budget (${lines.length} lines)`,
-      plainSummary: `${relFile} is ${lines.length} lines long; large files are harder to maintain safely.`,
+      plainSummary: `Observed: ${relFile} is ${lines.length} lines (budget: <= ${maxFileLines}). Impact: oversized modules are harder to review and maintain safely.`,
       evidence: { file: relFile, line: maxFileLines + 1 },
       autoFixable: false,
       repairHint: `Split ${relFile} into cohesive modules of ${maxFileLines} lines or fewer.`,
@@ -111,7 +207,7 @@ export function scanSourceForAiSlop(
           "medium",
           "todo-marker",
           `Unfinished TODO/FIXME marker in ${relFile}:${pos.line + 1}`,
-          `Unfinished placeholder work was left in ${relFile}.`,
+          `Observed: unresolved TODO/FIXME comment in ${relFile}:${pos.line + 1}. Impact: incomplete work may ship unintentionally.`,
           `Complete the work and remove the TODO/FIXME comment at ${relFile}:${pos.line + 1}.`,
         );
       }
@@ -128,29 +224,42 @@ export function scanSourceForAiSlop(
       const pos = sourceFile.getLineAndCharacterOfPosition(
         node.getStart(sourceFile),
       );
-      addSlopFinding(
-        pos.line + 1,
-        pos.character + 1,
-        "high",
-        "explicit-any",
-        `Explicit "any" type in ${relFile}:${pos.line + 1}`,
-        `Unsafe "any" type disables static type checking in ${relFile}.`,
-        `Replace "any" at ${relFile}:${pos.line + 1} with a concrete type or "unknown" + narrowing.`,
-      );
+      if (isTestFile) {
+        addSlopFinding(
+          pos.line + 1,
+          pos.character + 1,
+          "medium",
+          "explicit-any-test",
+          `Explicit "any" type in test helper ${relFile}:${pos.line + 1}`,
+          `Observed: explicit "any" in test/helper file ${relFile}:${pos.line + 1}. Impact: weakens test type guarantees (lower production risk than runtime code).`,
+          `Replace "any" at ${relFile}:${pos.line + 1} with a concrete test type or "unknown" + narrowing.`,
+        );
+      } else {
+        addSlopFinding(
+          pos.line + 1,
+          pos.character + 1,
+          "high",
+          "explicit-any",
+          `Explicit "any" type in ${relFile}:${pos.line + 1}`,
+          `Observed: explicit "any" in production source ${relFile}:${pos.line + 1}. Impact: disables static type safety on runtime paths.`,
+          `Replace "any" at ${relFile}:${pos.line + 1} with a concrete type or "unknown" + narrowing.`,
+        );
+      }
     }
 
     if (ts.isCatchClause(node) && node.block.statements.length === 0) {
       const pos = sourceFile.getLineAndCharacterOfPosition(
         node.getStart(sourceFile),
       );
+      const classified = classifyEmptyCatch(node, sourceFile);
       addSlopFinding(
         pos.line + 1,
         pos.character + 1,
-        "high",
-        "empty-catch",
-        `Empty catch block in ${relFile}:${pos.line + 1}`,
-        `An empty error handler silently hides failures in ${relFile}.`,
-        `Handle, log, or rethrow the error in catch block at ${relFile}:${pos.line + 1}.`,
+        classified.severity,
+        classified.kind,
+        `${classified.label} in ${relFile}:${pos.line + 1}`,
+        `Observed: empty catch block at ${relFile}:${pos.line + 1}. Impact: ${classified.impact}`,
+        `Handle, log, return a typed fallback, or rethrow the error at ${relFile}:${pos.line + 1} (if intentionally ignored, handle explicitly rather than an empty catch).`,
       );
     }
 

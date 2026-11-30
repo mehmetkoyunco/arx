@@ -7,7 +7,7 @@ GitHub Actions PR quality gate (`action.yml`) with idempotent Traffic Light PR c
 ## GitHub Workflow Usage
 
 ```yaml
-- uses: mehmetkoyunco/arx@v0.4.1
+- uses: mehmetkoyunco/arx@v0.4.2
   with:
     profile: saas-web
     mode: production

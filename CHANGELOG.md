@@ -4,6 +4,15 @@ All notable changes to **Arx** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.4.2] — 2026-11-30
+
+### Fixed & Improved (Evidence-Calibrated Precision — `ADR-014`)
+- **P1 `SEC-01` Placeholder Precision:** Distinguished wholly-placeholder provider-formatted strings (`sk-proj-placeholder-example-value`) from suspicious non-placeholder credentials without exempting `test/` directories or partial-word real keys; findings now state observed pattern, signal, entropy, and masked value.
+- **P1 `UX-02` Event-Barrier & Complete Keyboard A11y:** Ignored `stopPropagation()`/`preventDefault()`-only containers so Arx never recommends nested `<button>`s; required all three (`role`, `tabIndex`, and `onKeyDown`/`onKeyUp`/`onKeyPress`) so incomplete `role="button"` fixes no longer silence `UX-02`; guarded interactive descendants from nested-button hints.
+- **P2 `CODE-04` Severity Calibration:** Distinguished best-effort fallback/cleanup/launch empty `catch` blocks (`medium`) from critical state/persistence/false-success write paths (`high`), and separated test-helper explicit `any` (`medium`) from production `any` (`high`).
+- **P2 `OPS-02` Honest Scope & OS Env Filtering:** Excluded standard OS/XDG/Windows/CI variables (`APPDATA`, `XDG_CONFIG_HOME`, etc.) and top-level `test/` paths; inspected `README*.md` and `docs/*.md` to report exact missing location (`low` if documented in README/docs, `medium` if missing from both `.env.example` and docs).
+- **P3 `CODE-05` & `ARCH-03`:** Added `**/package.json` (`scripts`, `main`, `module`, `bin`, `exports`) file reachability to dead-code detection (`site/scripts/check.mjs`) and added stale published-version detection for explicit release declarations in `docs/STATUS.md`.
+
 ## [0.4.1] — 2026-11-30
 
 ### Fixed & Improved (Real-World Worktree & `.gitignore` Noise Elimination)

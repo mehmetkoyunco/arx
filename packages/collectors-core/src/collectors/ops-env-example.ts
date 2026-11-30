@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import {
   type CollectorPlugin,
@@ -17,27 +17,76 @@ const IGNORED_ENV_KEYS = new Set([
   "NODE_ENV",
   "CI",
   "GITHUB_ACTIONS",
+  "GITHUB_TOKEN",
+  "GITHUB_WORKSPACE",
+  "GITHUB_REPOSITORY",
+  "GITHUB_OUTPUT",
+  "GITHUB_STEP_SUMMARY",
+  "GITHUB_EVENT_PATH",
+  "GITHUB_REF",
+  "GITHUB_REF_NAME",
+  "GITHUB_SHA",
   "PATH",
   "HOME",
   "USER",
   "USERNAME",
   "USERPROFILE",
+  "APPDATA",
+  "LOCALAPPDATA",
+  "PROGRAMDATA",
+  "HOMEDRIVE",
+  "HOMEPATH",
+  "SYSTEMROOT",
+  "WINDIR",
+  "COMSPEC",
+  "PATHEXT",
+  "COMPUTERNAME",
+  "OS",
   "TEMP",
   "TMP",
+  "TMPDIR",
+  "XDG_CONFIG_HOME",
+  "XDG_DATA_HOME",
+  "XDG_CACHE_HOME",
+  "XDG_STATE_HOME",
+  "XDG_RUNTIME_DIR",
   "PWD",
   "SHELL",
+  "TERM",
+  "COLORTERM",
+  "EDITOR",
+  "VISUAL",
+  "LANG",
+  "LC_ALL",
+  "LC_CTYPE",
+  "HOSTNAME",
+  "LOGNAME",
   "TZ",
   "DEBUG",
   "FORCE_COLOR",
   "NO_COLOR",
   "VITEST",
   "JEST_WORKER_ID",
+  "INIT_CWD",
+  "npm_lifecycle_event",
+  "npm_package_version",
 ]);
 
 export interface EnvReference {
   readonly key: string;
   readonly file: string;
   readonly line: number;
+}
+
+export function isTestOnlyPath(relFile: string): boolean {
+  return (
+    relFile.endsWith(".d.ts") ||
+    relFile.startsWith("test/") ||
+    relFile.startsWith("tests/") ||
+    relFile.includes("/test/") ||
+    relFile.includes("/tests/") ||
+    /\.(?:test|spec)\.[a-z]+$/.test(relFile)
+  );
 }
 
 export function extractProcessEnvKeys(
@@ -115,6 +164,61 @@ export function parseEnvExampleKeys(content: string): Set<string> {
   return keys;
 }
 
+async function loadDocTexts(
+  rootDir: string,
+): Promise<{ readonly file: string; readonly content: string }[]> {
+  const docs: { file: string; content: string }[] = [];
+  try {
+    const rootEntries = await readdir(rootDir, { withFileTypes: true });
+    for (const entry of rootEntries) {
+      if (
+        entry.isFile() &&
+        /^README(?:\.[A-Za-z0-9_-]+)?\.md$/i.test(entry.name)
+      ) {
+        const content = await readTextIfExists(
+          path.resolve(rootDir, entry.name),
+        );
+        if (content !== null) {
+          docs.push({ file: entry.name, content });
+        }
+      }
+    }
+  } catch {
+    return docs;
+  }
+
+  const docsDir = path.resolve(rootDir, "docs");
+  try {
+    const docEntries = await readdir(docsDir, { withFileTypes: true });
+    for (const entry of docEntries) {
+      if (entry.isFile() && entry.name.endsWith(".md")) {
+        const content = await readTextIfExists(path.join(docsDir, entry.name));
+        if (content !== null) {
+          docs.push({ file: `docs/${entry.name}`, content });
+        }
+      }
+    }
+  } catch {
+    return docs;
+  }
+
+  return docs;
+}
+
+function findDocumentingFile(
+  key: string,
+  docs: readonly { readonly file: string; readonly content: string }[],
+): string | null {
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const tokenRegex = new RegExp(`\\b${escaped}\\b`);
+  for (const doc of docs) {
+    if (tokenRegex.test(doc.content)) {
+      return doc.file;
+    }
+  }
+  return null;
+}
+
 export function createOpsEnvExampleCollector(): CollectorPlugin {
   return {
     name: "ops-env-example",
@@ -138,12 +242,7 @@ export function createOpsEnvExampleCollector(): CollectorPlugin {
 
       const firstRefByKey = new Map<string, EnvReference>();
       for (const relFile of files) {
-        if (
-          relFile.endsWith(".d.ts") ||
-          relFile.includes("/test/") ||
-          relFile.includes("/tests/") ||
-          /\.test\.[a-z]+$/.test(relFile)
-        ) {
+        if (isTestOnlyPath(relFile)) {
           continue;
         }
         const content = await readFile(
@@ -164,38 +263,65 @@ export function createOpsEnvExampleCollector(): CollectorPlugin {
       const envExampleContent = await readTextIfExists(
         path.resolve(ctx.rootDir, ".env.example"),
       );
-      const documentedKeys =
+      const envExampleKeys =
         envExampleContent !== null
           ? parseEnvExampleKeys(envExampleContent)
           : new Set<string>();
+      const docs = await loadDocTexts(ctx.rootDir);
 
       const findings: MetricFinding[] = [];
       for (const [key, ref] of firstRefByKey.entries()) {
-        if (documentedKeys.has(key)) {
+        if (envExampleKeys.has(key)) {
           continue;
         }
-        findings.push({
-          id: "OPS-02",
-          fingerprint: createFindingFingerprint({
+        const docFile = findDocumentingFile(key, docs);
+        if (docFile) {
+          findings.push({
             id: "OPS-02",
+            fingerprint: createFindingFingerprint({
+              id: "OPS-02",
+              collector: "ops-env-example",
+              file: ".env.example",
+              detail: key,
+            }),
+            pillar: "OPS",
+            tier: "T1",
+            severity: "low",
+            title: `Environment variable not listed in .env.example (documented in ${docFile}): ${key}`,
+            plainSummary: `Observed: process.env.${key} (${ref.file}:${ref.line}) is documented in ${docFile} but absent from .env.example. Impact: minor onboarding friction if users copy .env.example.`,
+            evidence: {
+              file: ref.file,
+              line: ref.line,
+              snippet: `process.env.${key}`,
+            },
+            autoFixable: true,
+            repairHint: `Optionally add "${key}=" to .env.example if contributors configure it via .env files, or suppress with // arx-ignore OPS-02 --reason "documented in ${docFile}".`,
             collector: "ops-env-example",
-            file: ".env.example",
-            detail: key,
-          }),
-          pillar: "OPS",
-          tier: "T1",
-          severity: "medium",
-          title: `Undocumented environment variable: ${key}`,
-          plainSummary: `Code reads process.env.${key} (${ref.file}:${ref.line}), but ${key} is missing from .env.example.`,
-          evidence: {
-            file: ref.file,
-            line: ref.line,
-            snippet: `process.env.${key}`,
-          },
-          autoFixable: true,
-          repairHint: `Add "${key}=" with a safe placeholder value to .env.example.`,
-          collector: "ops-env-example",
-        });
+          });
+        } else {
+          findings.push({
+            id: "OPS-02",
+            fingerprint: createFindingFingerprint({
+              id: "OPS-02",
+              collector: "ops-env-example",
+              file: ".env.example",
+              detail: key,
+            }),
+            pillar: "OPS",
+            tier: "T1",
+            severity: "medium",
+            title: `Environment variable missing from .env.example and docs: ${key}`,
+            plainSummary: `Observed: process.env.${key} (${ref.file}:${ref.line}) is missing from .env.example and not mentioned in README/docs. Impact: deployments or new developers may miss required runtime settings.`,
+            evidence: {
+              file: ref.file,
+              line: ref.line,
+              snippet: `process.env.${key}`,
+            },
+            autoFixable: true,
+            repairHint: `Add "${key}=" with a safe placeholder value to .env.example (or document it in README.md).`,
+            collector: "ops-env-example",
+          });
+        }
       }
 
       return findings;

@@ -4,7 +4,12 @@ import {
   createFindingFingerprint,
   type MetricFinding,
 } from "@arx-hq/contracts";
-import { pathExists, readTextIfExists, toPosixPath } from "../utils/files.js";
+import {
+  pathExists,
+  readPackageJson,
+  readTextIfExists,
+  toPosixPath,
+} from "../utils/files.js";
 
 function countLines(content: string): number {
   const normalized = content.replace(/\r?\n$/, "");
@@ -15,6 +20,24 @@ function countLines(content: string): number {
 }
 
 const MARKDOWN_LINK_REGEX = /\[[^\]]+\]\(([^)\s]+)\)/g;
+const PUBLISHED_VERSION_CLAIM_REGEX =
+  /(?:published\s+version|current\s+release|latest\s+release|released\s+version|yayımdaki\s+sürüm|yayındaki\s+sürüm|güncel\s+sürüm)\s*[:—-]\s*`?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)`?/i;
+
+export function findStaleStatusVersionClaim(
+  statusContent: string,
+  packageVersion: string,
+): { readonly declared: string; readonly line: number } | null {
+  const lines = statusContent.replace(/\r\n/g, "\n").split("\n");
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? "";
+    const match = PUBLISHED_VERSION_CLAIM_REGEX.exec(line);
+    const declared = match?.[1];
+    if (declared && declared !== packageVersion) {
+      return { declared, line: i + 1 };
+    }
+  }
+  return null;
+}
 
 export function extractRelativeDocLinks(markdown: string): {
   readonly target: string;
@@ -87,13 +110,43 @@ export function createArchDocLintCollector(): CollectorPlugin {
             pillar: "ARCH",
             tier: "T1",
             severity: "high",
-            title: `docs/STATUS.md has ${lineCount} lines (budget: <= ${statusMax})`,
-            plainSummary: `Project status memory file grew to ${lineCount} lines, exceeding the ${statusMax}-line budget.`,
+            title: `Documentation budget: docs/STATUS.md has ${lineCount} lines (budget: <= ${statusMax})`,
+            plainSummary: `Observed: docs/STATUS.md is ${lineCount} lines, exceeding the configured ${statusMax}-line documentation budget. Impact: oversized status files bloat agent context.`,
             evidence: { file: "docs/STATUS.md", line: statusMax + 1 },
             autoFixable: false,
-            repairHint: `Condense docs/STATUS.md to ${statusMax} lines or fewer, archiving historical detail elsewhere.`,
+            repairHint: `Condense docs/STATUS.md to ${statusMax} lines or fewer, archiving historical detail elsewhere (or adjust budgets.statusMaxLines in arx.config.ts).`,
             collector: "arx-doc-lint",
           });
+        }
+
+        const pkg = await readPackageJson(ctx.rootDir);
+        const pkgVersion =
+          pkg && "version" in pkg && typeof pkg.version === "string"
+            ? pkg.version
+            : undefined;
+        if (pkgVersion) {
+          const stale = findStaleStatusVersionClaim(statusContent, pkgVersion);
+          if (stale) {
+            findings.push({
+              id: "ARCH-03",
+              fingerprint: createFindingFingerprint({
+                id: "ARCH-03",
+                collector: "arx-doc-lint",
+                file: "docs/STATUS.md",
+                line: stale.line,
+                detail: "status-stale-version",
+              }),
+              pillar: "ARCH",
+              tier: "T1",
+              severity: "medium",
+              title: `Stale published version in docs/STATUS.md:${stale.line} (${stale.declared} vs package.json ${pkgVersion})`,
+              plainSummary: `Observed: docs/STATUS.md:${stale.line} states published version "${stale.declared}" while package.json is "${pkgVersion}". Impact: readers and agents rely on outdated release status.`,
+              evidence: { file: "docs/STATUS.md", line: stale.line },
+              autoFixable: false,
+              repairHint: `Update the current/published version declaration at docs/STATUS.md:${stale.line} to ${pkgVersion}.`,
+              collector: "arx-doc-lint",
+            });
+          }
         }
       }
 
@@ -113,8 +166,8 @@ export function createArchDocLintCollector(): CollectorPlugin {
             pillar: "ARCH",
             tier: "T1",
             severity: "high",
-            title: `AGENTS.md has ${lineCount} lines (budget: <= ${agentsMax})`,
-            plainSummary: `Agent instruction file grew to ${lineCount} lines, risking context bloat.`,
+            title: `Documentation budget: AGENTS.md has ${lineCount} lines (budget: <= ${agentsMax})`,
+            plainSummary: `Observed: AGENTS.md is ${lineCount} lines, exceeding the configured ${agentsMax}-line budget. Impact: large rule files degrade agent instruction adherence.`,
             evidence: { file: "AGENTS.md", line: agentsMax + 1 },
             autoFixable: false,
             repairHint: `Trim AGENTS.md to ${agentsMax} lines or fewer and move deep references to docs/.`,
@@ -147,7 +200,7 @@ export function createArchDocLintCollector(): CollectorPlugin {
               tier: "T1",
               severity: "medium",
               title: `Broken architecture reference: ${link.target}`,
-              plainSummary: `docs/ARCHITECTURE.md points to "${relDisplay}", which does not exist.`,
+              plainSummary: `Observed: docs/ARCHITECTURE.md points to "${relDisplay}", which does not exist.`,
               evidence: {
                 file: archRel,
                 line: link.line,

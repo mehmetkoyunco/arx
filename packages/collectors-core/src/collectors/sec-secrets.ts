@@ -37,6 +37,7 @@ const SKIP_FILENAMES = new Set([
 interface SecretPattern {
   readonly kind: string;
   readonly label: string;
+  readonly prefixRegex: RegExp;
   readonly regex: RegExp;
 }
 
@@ -44,31 +45,37 @@ const SECRET_PATTERNS: readonly SecretPattern[] = [
   {
     kind: "aws-access-key",
     label: "AWS Access Key ID",
+    prefixRegex: /^AKIA/,
     regex: /\bAKIA[0-9A-Z]{16}\b/,
   },
   {
     kind: "github-pat",
     label: "GitHub Personal Access Token",
+    prefixRegex: /^(?:ghp_|github_pat_)/,
     regex: /\b(?:ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22,})\b/,
   },
   {
     kind: "stripe-or-api-secret",
     label: "Live Secret API Key",
-    regex: /\b(?:sk_live_|rk_live_)[A-Za-z0-9]{16,}\b/,
+    prefixRegex: /^(?:sk_live_|rk_live_)/,
+    regex: /\b(?:sk_live_|rk_live_)[A-Za-z0-9_-]{16,}\b/,
   },
   {
     kind: "openai-anthropic-key",
     label: "AI Provider Secret Key",
+    prefixRegex: /^sk-(?:proj-|ant-)?/,
     regex: /\bsk-(?:proj-|ant-)?[A-Za-z0-9_-]{24,}\b/,
   },
   {
     kind: "slack-token",
     label: "Slack Token",
+    prefixRegex: /^xox[baprs]-/,
     regex: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/,
   },
   {
     kind: "private-key",
     label: "Private Key Material",
+    prefixRegex: /^-----BEGIN /,
     regex: /-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/,
   },
 ];
@@ -78,6 +85,68 @@ const GENERIC_ASSIGNMENT_REGEX =
 
 const PLACEHOLDER_REGEX =
   /(?:example|placeholder|changeme|your[_-]|replace[_-]|xxxxx|00000000|dummy_placeholder)/i;
+
+const EXPLICIT_PLACEHOLDER_WORDS = new Set([
+  "placeholder",
+  "example",
+  "sample",
+  "dummy",
+  "fake",
+  "mock",
+  "value",
+  "token",
+  "secret",
+  "key",
+  "here",
+  "redacted",
+  "your",
+  "replace",
+  "changeme",
+  "invalid",
+  "not",
+  "real",
+  "test",
+  "demo",
+  "fixture",
+  "api",
+  "proj",
+  "live",
+  "me",
+  "local",
+  "dev",
+  "docs",
+  "doc",
+  "xxx",
+  "xxxx",
+  "xxxxx",
+]);
+
+export function isExplicitPlaceholderToken(
+  matchedToken: string,
+  prefixRegex: RegExp,
+): boolean {
+  if (matchedToken.startsWith("-----BEGIN ")) {
+    return false;
+  }
+  const suffix = matchedToken.replace(prefixRegex, "");
+  if (suffix.length === 0) {
+    return false;
+  }
+
+  const segments = suffix
+    .split(/[-_.]+/)
+    .map((segment) => segment.toLowerCase())
+    .filter((segment) => segment.length > 0);
+
+  if (segments.length < 2) {
+    return false;
+  }
+
+  return segments.every(
+    (segment) =>
+      /^[a-z]+$/.test(segment) && EXPLICIT_PLACEHOLDER_WORDS.has(segment),
+  );
+}
 
 export function calculateShannonEntropy(value: string): number {
   if (value.length === 0) {
@@ -121,6 +190,11 @@ export function scanContentForSecrets(
       const match = pattern.regex.exec(line);
       if (match?.[0]) {
         matchedRule = true;
+        if (isExplicitPlaceholderToken(match[0], pattern.prefixRegex)) {
+          break;
+        }
+        const suffix = match[0].replace(pattern.prefixRegex, "");
+        const entropy = calculateShannonEntropy(suffix);
         findings.push({
           id: "SEC-01",
           fingerprint: createFindingFingerprint({
@@ -134,14 +208,14 @@ export function scanContentForSecrets(
           tier: "T1",
           severity: "blocker",
           title: `Hardcoded ${pattern.label} in ${relFile}:${lineNum}`,
-          plainSummary: `A secret key (${pattern.label}) appears hardcoded in ${relFile} on line ${lineNum}.`,
+          plainSummary: `Observed: matched ${pattern.label} format (non-placeholder payload, entropy=${entropy.toFixed(2)}) at ${relFile}:${lineNum}. Impact: if live, credential leaks into source history. Verify before shipping.`,
           evidence: {
             file: relFile,
             line: lineNum,
             snippet: redactToken(match[0]),
           },
           autoFixable: false,
-          repairHint: `Remove the hardcoded secret at ${relFile}:${lineNum}, rotate the credential if live, and read it from process.env.`,
+          repairHint: `If live, remove the key at ${relFile}:${lineNum}, rotate it immediately, and read from process.env. If intentionally synthetic, use explicit placeholder words or // arx-ignore SEC-01 --reason "...".`,
           collector: "sec-secrets",
         });
         break;
@@ -159,6 +233,7 @@ export function scanContentForSecrets(
       !PLACEHOLDER_REGEX.test(candidate) &&
       calculateShannonEntropy(candidate) >= 3.8
     ) {
+      const entropy = calculateShannonEntropy(candidate);
       findings.push({
         id: "SEC-01",
         fingerprint: createFindingFingerprint({
@@ -172,14 +247,14 @@ export function scanContentForSecrets(
         tier: "T1",
         severity: "blocker",
         title: `High-entropy hardcoded secret in ${relFile}:${lineNum}`,
-        plainSummary: `A high-entropy credential appears hardcoded in ${relFile} on line ${lineNum}.`,
+        plainSummary: `Observed: high-entropy secret literal (entropy=${entropy.toFixed(2)}) assigned at ${relFile}:${lineNum}. Impact: if live, exposes credentials in source history.`,
         evidence: {
           file: relFile,
           line: lineNum,
           snippet: redactToken(candidate),
         },
         autoFixable: false,
-        repairHint: `Move the secret assigned at ${relFile}:${lineNum} into environment variables and document the key name in .env.example.`,
+        repairHint: `Move the credential at ${relFile}:${lineNum} into process.env and document the variable name in .env.example (or mark synthetic fixtures with // arx-ignore SEC-01 --reason "...").`,
         collector: "sec-secrets",
       });
     }

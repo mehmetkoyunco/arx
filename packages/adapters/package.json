@@ -1,6 +1,6 @@
 {
   "name": "@arx-hq/adapters",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Stack detection and idempotent AI coding agent adapters for Arx",
   "license": "MIT",
   "type": "module",
