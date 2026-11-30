@@ -3,12 +3,12 @@
 > **Hard Budget:** Strictly <= 50 lines. Last updated: `2026-11-30`.
 
 ## Current Phase & Step
-- **Phase:** Live Stable OSS Release (`v0.4.2`) — `@arx-hq/*` on npm (`latest`) & GitHub
-- **Active Step:** Evidence-calibrated finding precision (`ADR-014`: P1 `SEC-01`/`UX-02`, P2 `CODE-04`/`OPS-02`, P3 `CODE-05`/`ARCH-03`)
+- **Phase:** Live Stable OSS Release (`v0.4.3`) — `@arx-hq/*` on npm (`latest`) & GitHub
+- **Active Step:** Evidence-calibrated precision (`ADR-014`) + tarball-verified publish (`v0.4.3`)
 - **Overall Health:** 🟢 GREEN (`PRI: 100/100`, `0 Blocker`, `0 Findings`)
 
 ## Last Verified Quality Gate
-- **Date:** `2026-11-30` (`v0.4.2`)
+- **Date:** `2026-11-30` (`v0.4.3`)
 - `pnpm check:docs`: PASS (`AGENTS.md` 73/200, `docs/STATUS.md` <=50)
 - `pnpm typecheck`: PASS (`0` errors)
 - `pnpm lint`: PASS (`0` errors, `0` warnings)

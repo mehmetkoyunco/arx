@@ -48,13 +48,33 @@ async function isVersionPublished(pkgName, version) {
 }
 
 async function waitForRegistryVisibility(pkgName, version) {
-  const maxAttempts = 3;
+  const maxAttempts = 5;
+  const metaUrl = `https://registry.npmjs.org/${encodeURIComponent(pkgName)}/${encodeURIComponent(version)}`;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    if (await isVersionPublished(pkgName, version)) {
-      return true;
+    try {
+      const res = await fetch(`${metaUrl}?t=${Date.now()}`, {
+        headers: { Accept: "application/json" },
+      });
+      if (res.status === 200) {
+        const data = await res.json();
+        const tarballUrl = data?.dist?.tarball;
+        if (typeof tarballUrl === "string") {
+          const tRes = await fetch(`${tarballUrl}?t=${Date.now()}`, {
+            method: "HEAD",
+          });
+          if (tRes.status === 200) {
+            return true;
+          }
+        }
+      }
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      console.warn(
+        `[WARN] Visibility check error for ${pkgName}@${version}: ${msg}`,
+      );
     }
     if (attempt < maxAttempts) {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await new Promise((resolve) => setTimeout(resolve, 3000));
     }
   }
   return false;
@@ -109,6 +129,9 @@ export async function publishWorkspacePackages(rootDir, options = {}) {
       );
     }
     published.push(pkg.name);
+    if (!dryRun) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
   }
 
   if (!dryRun && !options.skipVerifyRegistry && published.length > 0) {

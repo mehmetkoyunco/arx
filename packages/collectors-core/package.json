@@ -1,6 +1,6 @@
 {
   "name": "@arx-hq/collectors-core",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Wave 1 T1/T2 metric collectors (CODE, ARCH, TEST, SEC-Free, OPS) for Arx",
   "license": "MIT",
   "type": "module",

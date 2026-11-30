@@ -4,6 +4,11 @@ All notable changes to **Arx** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.4.3] — 2026-11-30
+
+### Fixed (Release Integrity)
+- **Tarball Blob Verification & Publish Pacing (`scripts/publish-npm.mjs`):** Added 2-second inter-package publish pacing and post-publish `dist.tarball` HTTP 200 verification to recover `latest` cleanly from a transient npm registry blob 404 affecting `@arx-hq/collectors-browser@0.4.2`. Includes all `v0.4.2` P1–P3 evidence-calibrated precision fixes (`ADR-014`).
+
 ## [0.4.2] — 2026-11-30
 
 ### Fixed & Improved (Evidence-Calibrated Precision — `ADR-014`)
