@@ -1,6 +1,6 @@
 {
   "name": "@arx-hq/github-action",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "GitHub Actions PR Quality Gate, Traffic Light PR comment, and Verified by Arx badge",
   "license": "MIT",
   "type": "module",

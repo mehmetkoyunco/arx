@@ -93,6 +93,7 @@ export function createArchDocLintCollector(): CollectorPlugin {
       const findings: MetricFinding[] = [];
       const statusMax = ctx.config.budgets.statusMaxLines;
       const agentsMax = ctx.config.budgets.agentsMaxLines;
+      const docBudgetSeverity = ctx.config.budgets.docBudgetSeverity;
 
       const statusPath = path.resolve(ctx.rootDir, "docs/STATUS.md");
       const statusContent = await readTextIfExists(statusPath);
@@ -109,12 +110,12 @@ export function createArchDocLintCollector(): CollectorPlugin {
             }),
             pillar: "ARCH",
             tier: "T1",
-            severity: "high",
+            severity: docBudgetSeverity,
             title: `Documentation budget: docs/STATUS.md has ${lineCount} lines (budget: <= ${statusMax})`,
-            plainSummary: `Observed: docs/STATUS.md is ${lineCount} lines, exceeding the configured ${statusMax}-line documentation budget. Impact: oversized status files bloat agent context.`,
+            plainSummary: `Observed: docs/STATUS.md is ${lineCount} lines, exceeding the configured ${statusMax}-line documentation budget. Impact: oversized status files add agent context overhead (configurable via budgets.docBudgetSeverity).`,
             evidence: { file: "docs/STATUS.md", line: statusMax + 1 },
             autoFixable: false,
-            repairHint: `Condense docs/STATUS.md to ${statusMax} lines or fewer, archiving historical detail elsewhere (or adjust budgets.statusMaxLines in arx.config.ts).`,
+            repairHint: `Condense docs/STATUS.md to ${statusMax} lines or fewer, archiving historical detail elsewhere (or adjust budgets.statusMaxLines / budgets.docBudgetSeverity in arx.config.ts).`,
             collector: "arx-doc-lint",
           });
         }
@@ -165,12 +166,12 @@ export function createArchDocLintCollector(): CollectorPlugin {
             }),
             pillar: "ARCH",
             tier: "T1",
-            severity: "high",
+            severity: docBudgetSeverity,
             title: `Documentation budget: AGENTS.md has ${lineCount} lines (budget: <= ${agentsMax})`,
-            plainSummary: `Observed: AGENTS.md is ${lineCount} lines, exceeding the configured ${agentsMax}-line budget. Impact: large rule files degrade agent instruction adherence.`,
+            plainSummary: `Observed: AGENTS.md is ${lineCount} lines, exceeding the configured ${agentsMax}-line budget. Impact: large rule files add agent context overhead (configurable via budgets.docBudgetSeverity).`,
             evidence: { file: "AGENTS.md", line: agentsMax + 1 },
             autoFixable: false,
-            repairHint: `Trim AGENTS.md to ${agentsMax} lines or fewer and move deep references to docs/.`,
+            repairHint: `Trim AGENTS.md to ${agentsMax} lines or fewer and move deep references to docs/ (or adjust budgets.agentsMaxLines / budgets.docBudgetSeverity in arx.config.ts).`,
             collector: "arx-doc-lint",
           });
         }

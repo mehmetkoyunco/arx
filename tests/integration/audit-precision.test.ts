@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { scanUxStaticAst } from "@arx-hq/collectors-browser";
+import { scanDesignTokens, scanUxStaticAst } from "@arx-hq/collectors-browser";
 import {
   createArchDocLintCollector,
   createCodeDeadCollector,
@@ -258,5 +258,112 @@ describe("v0.4.2 evidence-calibrated precision acceptance tests (Bağlam 1.0.6 f
     expect(docFindings[0]?.severity).toBe("medium");
     expect(docFindings[0]?.title).toContain("1.0.1");
     expect(docFindings[0]?.title).toContain("1.0.6");
+  });
+
+  it("v0.4.4 prioritization: defaults ARCH-03 doc line budget to low (configurable to high), distinguishes log-sink vs DB-freshness catches, and groups DES-01 per file", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "arx-prio-"));
+    tempDirs.push(dir);
+    await mkdir(path.join(dir, "docs"), { recursive: true });
+    await writeFile(
+      path.join(dir, "docs/STATUS.md"),
+      Array.from({ length: 65 }, (_, idx) => `status line ${idx + 1}`).join(
+        "\n",
+      ),
+      "utf8",
+    );
+
+    const defaultDocFindings = await createArchDocLintCollector().run(
+      makeCtx(dir),
+    );
+    expect(defaultDocFindings).toHaveLength(1);
+    expect(defaultDocFindings[0]?.id).toBe("ARCH-03");
+    expect(defaultDocFindings[0]?.severity).toBe("low");
+
+    const strictDocCtx: ExecutionContext = {
+      ...makeCtx(dir),
+      config: defineArxConfig({
+        profile: "saas-web",
+        mode: "production",
+        budgets: { docBudgetSeverity: "high" },
+      }),
+    };
+    const elevatedDocFindings =
+      await createArchDocLintCollector().run(strictDocCtx);
+    expect(elevatedDocFindings).toHaveLength(1);
+    expect(elevatedDocFindings[0]?.severity).toBe("high");
+
+    const logWriteCode = [
+      "export function recordHookEvent(hookLogPath: string, line: string) {",
+      "  try {",
+      "    appendFileSync(hookLogPath, line);",
+      "  } catch {}",
+      "}",
+    ].join("\n");
+    const nestedErrLogCode = [
+      "export function runHook(errFile: string, fn: () => void) {",
+      "  try {",
+      "    fn();",
+      "  } catch (err) {",
+      "    try {",
+      "      appendFileSync(errFile, String(err));",
+      "    } catch {}",
+      "  }",
+      "}",
+    ].join("\n");
+    const dbPollCode = [
+      "export function pollPanel(db: { query: (sql: string) => unknown[] }) {",
+      "  try {",
+      "    // Ignore errors when server is closed during shutdown",
+      '    return db.query("SELECT * FROM events");',
+      "  } catch {}",
+      "}",
+    ].join("\n");
+    const saveWithConsoleCode = [
+      "export async function persistOrder(order: unknown, saveOrder: (o: unknown) => Promise<void>) {",
+      "  try {",
+      "    await saveOrder(order);",
+      '    console.log("saved");',
+      "  } catch {}",
+      "}",
+    ].join("\n");
+    const logFindings = scanSourceForAiSlop("src/hook.ts", logWriteCode, 400);
+    const nestedLogFindings = scanSourceForAiSlop(
+      "src/hook.ts",
+      nestedErrLogCode,
+      400,
+    );
+    const dbFindings = scanSourceForAiSlop("src/ui/server.ts", dbPollCode, 400);
+    const saveWithLogFindings = scanSourceForAiSlop(
+      "src/orders.ts",
+      saveWithConsoleCode,
+      400,
+    );
+    expect(logFindings).toHaveLength(1);
+    expect(logFindings[0]?.severity).toBe("medium");
+    expect(nestedLogFindings).toHaveLength(1);
+    expect(nestedLogFindings[0]?.severity).toBe("medium");
+    expect(dbFindings).toHaveLength(1);
+    expect(dbFindings[0]?.severity).toBe("high");
+    expect(saveWithLogFindings).toHaveLength(1);
+    expect(saveWithLogFindings[0]?.severity).toBe("high");
+
+    const repeatedCss = [
+      ".a { color: #ff00aa; }",
+      ".b { background: #112233; }",
+      ".c { border-color: #445566; }",
+      ".d { color: rgb(10, 20, 30); }",
+      ".e { color: #778899; }",
+      ".f { color: #aabbcc; }",
+      ".g { color: #ddeeff; }",
+      ".h { color: #123456; }",
+    ].join("\n");
+    const tokenScan = scanDesignTokens("ui/src/styles.css", repeatedCss);
+    expect(tokenScan.occurrenceCount).toBe(8);
+    expect(tokenScan.findings).toHaveLength(1);
+    expect(tokenScan.findings[0]?.title).toContain("8 occurrences");
+    expect(tokenScan.findings[0]?.plainSummary).toContain(
+      "1, 2, 3, 4, 5, 6, 7, 8",
+    );
+    expect(tokenScan.findings[0]?.evidence.snippet).toContain("L8:#123456");
   });
 });

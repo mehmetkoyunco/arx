@@ -36,6 +36,7 @@ export const DEFAULT_IGNORE_PATHS: string[] = [
 export const BudgetsSchema = z.object({
   statusMaxLines: z.number().int().positive().default(50),
   agentsMaxLines: z.number().int().positive().default(200),
+  docBudgetSeverity: z.enum(["low", "medium", "high"]).default("low"),
   maxFileLines: z.number().int().positive().default(400),
   initialJsKb: z.number().positive().default(250),
   lcpMs: z.number().positive().default(2500),

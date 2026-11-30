@@ -209,6 +209,23 @@ All significant architectural, tooling, schema, and trade-off decisions are reco
 - **Consequences:**
   - Higher signal-to-noise ratio, safer a11y suggestions, transparent observation vs impact wording, and direct regression coverage for every acceptance criterion.
 
+---
+
+## ADR-015: Repair Queue Prioritization Calibration (`ARCH-03`, `CODE-04` Log-Sink, `DES-01` File Grouping — `v0.4.4`)
+
+- **Date:** 2026-11-30
+- **Status:** Accepted
+- **Context:** Re-auditing `Bağlam 1.0.6` with Arx `0.4.3` reached 🟢 `PRI: 90.58/100` (`SEC 100`, `UX_A11Y 100`), revealing three remaining queue-prioritization polish points:
+  1. `ARCH-03` (`docs/STATUS.md` line budget) defaulted to `high`, placing a documentation length preference ahead of runtime error-handling findings.
+  2. `CODE-04` assigned the same `high` severity to diagnostic log writes (`src/hook.ts:52`, where primary execution continues) and database/UI polling catches (`src/ui/server.ts:98`, where failures can hide stale UI data).
+  3. `DES-01` emitted 71 separate line-level entries across 4 files, crowding the Repair Queue and obscuring distinct findings.
+- **Decision:**
+  - Add `budgets.docBudgetSeverity` (`"low" | "medium" | "high"`, default `"low"`) to `BudgetsSchema` and wire `ARCH-03`/`ARCH-04` line-budget findings to it so teams can elevate documentation line budgets explicitly when enforced.
+  - Distinguish diagnostic/log sink writes (`appendFile*`/`writeFile*` targeting log/trace/telemetry sinks without DB/state/false-success impact) as `medium` (`empty-catch-log-sink`), reserving `high` (`empty-catch-critical-path`) for database, store, polling, state, network, and false-success paths.
+  - Group `DES-01` findings per file with repeat counts in the Repair Queue title while preserving the full line list and token samples in `plainSummary` and `evidence.snippet` (retaining raw occurrence count for the 3% non-strict leak-ratio threshold).
+- **Consequences:**
+  - Dramatically cleaner, scannable Repair Queue where real runtime/data-freshness risks surface at the top without losing line-level design token traceability.
+
 
 
 

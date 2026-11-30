@@ -52,6 +52,7 @@ async function waitForRegistryVisibility(pkgName, version) {
   const metaUrl = `https://registry.npmjs.org/${encodeURIComponent(pkgName)}/${encodeURIComponent(version)}`;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
+      // arx-ignore PERF-04 --reason "Sequential retry backoff polling until npm packument propagates"
       const res = await fetch(`${metaUrl}?t=${Date.now()}`, {
         headers: { Accept: "application/json" },
       });
@@ -59,6 +60,7 @@ async function waitForRegistryVisibility(pkgName, version) {
         const data = await res.json();
         const tarballUrl = data?.dist?.tarball;
         if (typeof tarballUrl === "string") {
+          // arx-ignore PERF-04 --reason "Sequential retry backoff polling until npm tarball blob propagates"
           const tRes = await fetch(`${tarballUrl}?t=${Date.now()}`, {
             method: "HEAD",
           });

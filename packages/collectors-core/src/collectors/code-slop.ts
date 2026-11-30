@@ -12,17 +12,9 @@ import {
   toPosixPath,
   walkFiles,
 } from "../utils/files.js";
+import { classifyEmptyCatch } from "./code-catch-classifier.js";
 
 const TODO_COMMENT_REGEX = /\b(?:TODO|FIXME)\b/;
-
-const CRITICAL_TRY_PATH_REGEX =
-  /\b(?:writeFile|writeFileSync|appendFile|appendFileSync|save|insert|update|delete|drop|query|exec|prepare|run|commit|transaction|fetch|post|put|patch|send|json|writeHead|setHeader|auth|verify|sign|charge|pay|encrypt|decrypt)\s*\(/i;
-
-const BEST_EFFORT_TRY_PATH_REGEX =
-  /\b(?:stat(?:Sync)?|lstat(?:Sync)?|access(?:Sync)?|exists(?:Sync)?|unlink(?:Sync)?|rm(?:Sync)?|rmdir(?:Sync)?|close[A-Za-z0-9_]*|destroy[A-Za-z0-9_]*|end|kill|open[A-Za-z0-9_]*|launch[A-Za-z0-9_]*|spawn[A-Za-z0-9_]*|execFile[A-Za-z0-9_]*|focus|blur|scrollIntoView|clipboard|localStorage|sessionStorage|JSON\.parse)\b/i;
-
-const FALSE_SUCCESS_AFTER_TRY_REGEX =
-  /return\s+(?:true|\{[^}]*(?:ok\s*:\s*true|saved\s*:\s*true|success\s*:\s*true))|status\(\s*20\d\s*\)|["'](?:saved|ok|success)["']/i;
 
 function isTestOrHelperFile(relFile: string): boolean {
   const posix = toPosixPath(relFile);
@@ -33,80 +25,6 @@ function isTestOrHelperFile(relFile: string): boolean {
     posix.includes("/tests/") ||
     /\.(?:test|spec)\.[a-z]+$/.test(posix)
   );
-}
-
-function getStatementsAfterTry(
-  tryStmt: ts.TryStatement,
-  sourceFile: ts.SourceFile,
-): string {
-  const parent = tryStmt.parent;
-  if (!ts.isBlock(parent) && !ts.isSourceFile(parent)) {
-    return "";
-  }
-  const stmts = parent.statements;
-  const idx = stmts.indexOf(tryStmt);
-  if (idx === -1 || idx + 1 >= stmts.length) {
-    return "";
-  }
-  return stmts
-    .slice(idx + 1, idx + 4)
-    .map((stmt) => stmt.getText(sourceFile))
-    .join("\n");
-}
-
-function classifyEmptyCatch(
-  catchNode: ts.CatchClause,
-  sourceFile: ts.SourceFile,
-): {
-  readonly severity: "high" | "medium";
-  readonly kind: string;
-  readonly label: string;
-  readonly impact: string;
-} {
-  const parent = catchNode.parent;
-  if (!ts.isTryStatement(parent)) {
-    return {
-      severity: "high",
-      kind: "empty-catch",
-      label: "Empty catch block",
-      impact:
-        "An empty error handler silently hides unexpected runtime failures.",
-    };
-  }
-
-  const tryText = parent.tryBlock.getText(sourceFile);
-  const afterText = getStatementsAfterTry(parent, sourceFile);
-  const hasCriticalOp = CRITICAL_TRY_PATH_REGEX.test(tryText);
-  const hasFalseSuccessAfter = FALSE_SUCCESS_AFTER_TRY_REGEX.test(afterText);
-  const hasBestEffortOp = BEST_EFFORT_TRY_PATH_REGEX.test(tryText);
-
-  if (hasCriticalOp || hasFalseSuccessAfter) {
-    return {
-      severity: "high",
-      kind: "empty-catch-critical-path",
-      label: "Empty catch swallows failure on write/state path",
-      impact:
-        "Failures during state/persistence/network work can silently lose data or report false success.",
-    };
-  }
-
-  if (hasBestEffortOp) {
-    return {
-      severity: "medium",
-      kind: "empty-catch-fallback",
-      label: "Empty catch swallows best-effort/cleanup error",
-      impact:
-        "Lower risk than write-path failures, but still hides unexpected exceptions on cleanup/probe/launch fallback paths.",
-    };
-  }
-
-  return {
-    severity: "high",
-    kind: "empty-catch",
-    label: "Empty catch block",
-    impact:
-      "An empty error handler silently hides unexpected runtime failures.",
-  };
 }
 
 export function scanSourceForAiSlop(

@@ -4,6 +4,13 @@ All notable changes to **Arx** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.4.4] — 2026-11-30
+
+### Improved (Repair Queue Prioritization & Signal Density — `ADR-015`)
+- **`ARCH-03` / `ARCH-04` Configurable Doc Budget Severity:** Defaulted `docs/STATUS.md` and `AGENTS.md` line-budget findings to `low` via new `budgets.docBudgetSeverity` (`"low" | "medium" | "high"`, default `"low"`) so documentation length budgets do not outrank runtime bugs unless explicitly elevated in `arx.config.ts`.
+- **`CODE-04` Diagnostic Log vs Database/UI Data Catch Calibration:** Distinguished empty `catch` on diagnostic/log sink writes (`medium`: `empty-catch-log-sink`) from database, store, polling, and state-freshness paths (`high`: `empty-catch-critical-path`).
+- **`DES-01` File-Level Repair Queue Grouping:** Grouped repeated hardcoded design token warnings into one Repair Queue entry per file showing the total occurrence count and preview lines while preserving the complete line-by-line detail in `plainSummary` and `evidence.snippet`.
+
 ## [0.4.3] — 2026-11-30
 
 ### Fixed (Release Integrity)
