@@ -1,11 +1,16 @@
 # Arx — Live Project Status
 
-> **Hard Budget:** Strictly <= 50 lines. Last updated: `2026-11-30`.
+> **Hard Budget:** Strictly <= 50 lines. Last updated: `2026-12-08`.
 
 ## Current Phase & Step
 - **Phase:** Live Stable OSS Release (`v0.4.4`) — `@arx-hq/*` on npm (`latest`) & GitHub
 - **Active Step:** Repair Queue prioritization (`ADR-015`: `ARCH-03` default low, `CODE-04` log-sink, `DES-01` grouping)
 - **Overall Health:** 🟢 GREEN (`PRI: 100/100`, `0 Blocker`, `0 Findings`)
+
+## Dependency Security
+- Updated the workspace resolution for `execa@9.6.1 → cross-spawn` to `7.1.2` without raising the Node.js floor.
+- Full and production-only pnpm audits both reported zero findings after the update.
+- CI checks the resolved dependency and CLI startup in a clean Windows install of the packed artifacts.
 
 ## Last Verified Quality Gate
 - **Date:** `2026-11-30` (`v0.4.4`)

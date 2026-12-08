@@ -50,6 +50,25 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Smoke-test packed Arx on Windows
+        if: matrix.os == 'windows-latest' && matrix.node == 22
+        shell: pwsh
+        run: |
+          $artifacts = Join-Path $env:RUNNER_TEMP 'arx-tarballs'
+          node scripts/pack-release.mjs $artifacts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $tarballs = @(Get-ChildItem -LiteralPath $artifacts -Filter '*.tgz' | ForEach-Object FullName)
+          $consumer = Join-Path $env:RUNNER_TEMP 'arx-packed-consumer'
+          New-Item -ItemType Directory -Path $consumer | Out-Null
+          Set-Location -LiteralPath $consumer
+          npm init -y
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm install --no-audit --no-fund @tarballs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --input-type=commonjs -e "const { packages } = require('./package-lock.json'); const versions = Object.entries(packages).filter(([p]) => p.endsWith('node_modules/cross-spawn')).map(([, p]) => p.version); console.log('Installed cross-spawn:', versions); if (!versions.length || versions.some(v => { const [major, minor, patch] = v.split('.').map(Number); return major !== 7 || minor < 1 || (minor === 1 && patch < 1); })) process.exit(1);"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node node_modules/@arx-hq/cli/dist/bin.js --help
+
       - name: Arx self-dogfooding & release preflight
         if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: |
