@@ -10,3 +10,4 @@ allowBuilds:
 overrides:
   esbuild: ">=0.28.1"
   tinypool: ">=2.1.2"
+  "execa@9.6.1>cross-spawn": "7.1.2"
