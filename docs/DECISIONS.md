@@ -247,3 +247,14 @@ All significant architectural, tooling, schema, and trade-off decisions are reco
 - **Decision:** The stdio server echoes a supported client version (`2025-11-25`, `2025-06-18`, `2025-03-26`, or `2024-11-05`) at initialization. If the version is absent or unsupported, the server offers its latest version, `2025-11-25`.
 - **Consequences:** Older supported clients retain their requested version, and clients asking for newer revisions can decide whether they support the server's offer.
 
+## ADR-021: Studio Theme and PRI Trends
+- **Decision:** Keep Studio self-contained: serve theme tokens and interaction code inline, remember the cockpit theme in local storage, and generate localized SVG from the latest 12 persisted runs.
+- **Consequences:** Trend points preserve the actual gate status. The current run compares with the most recent earlier run known to have complete coverage; comparisons with a provisional current score are marked as such.
+
+## ADR-022: Local Findings and Commands in Studio
+- **Decision:** Filter the current scorecard in the browser and generate defensive repair prompts on demand. Use a native modal dialog for commands that dispatch to existing controls.
+- **Consequences:** No external AI service receives project data. Prompts use collector summaries and file locations as evidence instead of copying raw source snippets.
+
+## ADR-023: Readiness Certificate and SARIF
+- **Decision:** Keep the Studio certificate printable and self-contained. Hash the scorecard with recursively sorted object keys and preserve array order. Copy a Markdown image link without loading it in Studio.
+- **Consequences:** The digest is an integrity reference, not a signature. SARIF exports local artifact URIs and normalized web paths; CLI PRI comparisons use the last complete historical run and leave machine-readable check output unchanged.

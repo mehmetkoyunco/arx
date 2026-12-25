@@ -1,7 +1,18 @@
+import { EXTRA_TEXT } from "./i18n-extra.js";
+
 export const STUDIO_TEXT = {
   en: {
+    ...EXTRA_TEXT.en,
     studio: "ARX STUDIO LOCAL",
     language: "Switch to Turkish",
+    switchToLight: "Use light theme",
+    switchToDark: "Use dark theme",
+    priTitle: "Production Readiness Index",
+    deltaBaseline: "vs. previous complete run",
+    deltaProvisional: "Provisional comparison with the previous complete run",
+    deltaFindings: "Findings",
+    trendTitle: "PRI over time",
+    trendHint: "Hover over or focus a point for run details.",
     fix: "Safe Fix",
     check: "Run Check",
     cert: "Certificate / PDF",
@@ -103,8 +114,17 @@ export const STUDIO_TEXT = {
     info: "Info",
   },
   tr: {
+    ...EXTRA_TEXT.tr,
     studio: "ARX STUDIO YEREL",
     language: "İngilizceye geç",
+    switchToLight: "Açık temaya geç",
+    switchToDark: "Koyu temaya geç",
+    priTitle: "Üretime Hazırlık Endeksi",
+    deltaBaseline: "önceki tam kontrole göre",
+    deltaProvisional: "Önceki tam kontrolle geçici karşılaştırma",
+    deltaFindings: "Bulgu",
+    trendTitle: "Zaman İçinde PRI",
+    trendHint: "Kontrol ayrıntıları için bir noktaya gelin veya odaklanın.",
     fix: "Güvenli Tamir",
     check: "Kontrolü Çalıştır",
     cert: "Sertifika / PDF",

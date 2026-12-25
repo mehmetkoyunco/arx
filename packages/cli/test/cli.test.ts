@@ -216,6 +216,24 @@ describe("@arx-hq/cli end-to-end command behavior", () => {
     ).toBe(EXIT_CODES.GREEN);
     expect(mdIo.out.join("\n")).toContain("# Arx Production Readiness Report");
 
+    const sarifIo = createCaptureIo();
+    expect(
+      await runCli(["report", "--format", "sarif", "--cwd", dir], sarifIo.io),
+    ).toBe(EXIT_CODES.GREEN);
+    const sarif = JSON.parse(sarifIo.out.join("\n"));
+    expect(sarif).toMatchObject({
+      version: "2.1.0",
+      runs: [{ tool: { driver: { name: "Arx", version: ARX_VERSION } } }],
+    });
+    const sarifPath = path.join(dir, "out/arx.sarif");
+    expect(
+      await runCli(
+        ["report", "--format", "sarif", "--out", sarifPath, "--cwd", dir],
+        sarifIo.io,
+      ),
+    ).toBe(EXIT_CODES.GREEN);
+    expect(JSON.parse(await readFile(sarifPath, "utf8"))).toEqual(sarif);
+
     const doctorIo = createCaptureIo();
     expect(await runCli(["doctor", "--json", "--cwd", dir], doctorIo.io)).toBe(
       EXIT_CODES.GREEN,

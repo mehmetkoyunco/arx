@@ -107,9 +107,26 @@ function parseHistoryLine(line: string): ScorecardSnapshot | undefined {
   return result.success ? result.data : undefined;
 }
 
+export async function readLatestCompleteScorecard(
+  rootDir: string,
+): Promise<ScorecardSnapshot | undefined> {
+  try {
+    const [snapshot] = await readHistoryTail(
+      path.resolve(rootDir, ARX_PATHS.HISTORY),
+      1,
+      (entry) => entry.coverage?.status === "complete",
+    );
+    return snapshot;
+  } catch (error) {
+    if (isFileNotFound(error)) return undefined;
+    throw error;
+  }
+}
+
 async function readHistoryTail(
   historyPath: string,
   limit: number,
+  include: (snapshot: ScorecardSnapshot) => boolean = () => true,
 ): Promise<ScorecardSnapshot[]> {
   const file = await open(historyPath, "r");
   const snapshots: ScorecardSnapshot[] = [];
@@ -133,7 +150,7 @@ async function readHistoryTail(
           Buffer.concat(fragments.reverse()).toString("utf8"),
         );
         fragments.length = 0;
-        if (snapshot) {
+        if (snapshot && include(snapshot)) {
           snapshots.push(snapshot);
           if (snapshots.length === limit) {
             return snapshots.reverse();
@@ -146,7 +163,7 @@ async function readHistoryTail(
       const snapshot = parseHistoryLine(
         Buffer.concat(fragments.reverse()).toString("utf8"),
       );
-      if (snapshot) {
+      if (snapshot && include(snapshot)) {
         snapshots.push(snapshot);
       }
     }

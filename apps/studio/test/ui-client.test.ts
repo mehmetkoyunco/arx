@@ -2,14 +2,19 @@ import { runInNewContext } from "node:vm";
 import { expect, it, vi } from "vitest";
 import { STUDIO_TEXT } from "../src/i18n.js";
 import { renderStudioCockpitHtml } from "../src/ui-html.js";
+import { renderPriTrend, type StudioHistoryPoint } from "../src/ui-trends.js";
 
 class Element {
   readonly attributes = new Map<string, string>();
   readonly dataset: Record<string, string> = {};
-  readonly listeners = new Map<string, () => void | Promise<void>>();
+  readonly listeners = new Map<
+    string,
+    (target?: object) => void | Promise<void>
+  >();
   textContent = "";
   innerHTML = "";
   hidden = false;
+  open = false;
   disabled = false;
   href = "";
   value = "";
@@ -22,17 +27,20 @@ class Element {
     type: string,
     invoke: (event: object) => void | Promise<void>,
   ) {
-    this.listeners.set(type, () =>
-      invoke({ preventDefault: vi.fn(), currentTarget: this }),
+    this.listeners.set(type, (target = this) =>
+      invoke({ preventDefault: vi.fn(), currentTarget: this, target }),
     );
   }
 
-  fire(type: string) {
-    return this.listeners.get(type)?.();
+  fire(type: string, target?: object) {
+    return this.listeners.get(type)?.(target);
   }
 }
 
-function openCockpit(fetch: (url: string) => Promise<Response>) {
+function openCockpit(
+  fetch: (url: string) => Promise<Response>,
+  storage = new Map<string, string>(),
+) {
   const html = renderStudioCockpitHtml('demo "</script>');
   const ids = new Map<string, Element>();
   const attributes = new Map<string, Element[]>();
@@ -48,8 +56,9 @@ function openCockpit(fetch: (url: string) => Promise<Response>) {
     }
   }
   const document = {
-    documentElement: { lang: "" },
+    documentElement: Object.assign(new Element(), { lang: "" }),
     title: "",
+    addEventListener: vi.fn(),
     getElementById: (id: string) => ids.get(id),
     querySelectorAll: (selector: string) =>
       attributes.get(selector.slice(6, -1)) ?? [],
@@ -58,6 +67,11 @@ function openCockpit(fetch: (url: string) => Promise<Response>) {
   const ready = runInNewContext(script, {
     document,
     fetch,
+    navigator: { platform: "Linux" },
+    localStorage: {
+      getItem: storage.get.bind(storage),
+      setItem: storage.set.bind(storage),
+    },
     FormData: class {
       *[Symbol.iterator]() {
         yield ["productName", "demo"];
@@ -107,6 +121,83 @@ const state = {
     repeatedFingerprints: ["first"],
   },
 };
+
+it("defaults to dark, switches to light, restores the theme, and localizes the toggle", async () => {
+  const html = renderStudioCockpitHtml("demo");
+  expect(html).toContain('<html lang="tr" data-theme="dark">');
+  expect(html).toContain('[data-theme="light"]');
+  expect(html).toContain("prefers-reduced-motion");
+  expect(html).toContain('pathLength="100" stroke-dashoffset="100"');
+  const fetchState = async () => Response.json(state);
+  const storage = new Map<string, string>();
+  const cockpit = openCockpit(fetchState, storage);
+  await cockpit.ready;
+  expect(cockpit.document.documentElement.attributes.get("data-theme")).toBe(
+    "dark",
+  );
+  cockpit.get("btn-theme").fire("click");
+  expect(storage.get("arx-studio-theme")).toBe("light");
+  expect(cockpit.get("btn-theme").attributes.get("aria-label")).toBe(
+    STUDIO_TEXT.tr.switchToDark,
+  );
+  const reopened = openCockpit(fetchState, storage);
+  await reopened.ready;
+  expect(reopened.document.documentElement.attributes.get("data-theme")).toBe(
+    "light",
+  );
+  reopened.get("btn-lang").fire("click");
+  expect(reopened.get("btn-theme").attributes.get("aria-label")).toBe(
+    STUDIO_TEXT.en.switchToDark,
+  );
+  reopened.get("btn-theme").fire("click");
+  expect(storage.get("arx-studio-theme")).toBe("dark");
+});
+
+it("updates the ring, delta, and trend readout with the selected language", async () => {
+  const history: readonly StudioHistoryPoint[] = [
+    {
+      timestamp: "2026-01-02T08:00:00Z",
+      score: 91.2,
+      status: "green",
+      coverage: "complete",
+      executedCollectors: 4,
+    },
+  ];
+  const cockpit = openCockpit(async () =>
+    Response.json({
+      viewModel: {
+        ...state.viewModel,
+        status: "green",
+        overallScore: 91.2,
+        historyPoints: history,
+        runDelta: { pri: 4.2, findings: -2, provisional: false },
+        trendSvg: renderPriTrend(history, "en"),
+        trendSvgTr: renderPriTrend(history, "tr"),
+      },
+    }),
+  );
+  await cockpit.ready;
+  expect(cockpit.get("pri-ring").attributes.get("data-status")).toBe("green");
+  expect(
+    Number(cockpit.get("pri-progress").attributes.get("stroke-dashoffset")),
+  ).toBeCloseTo(8.8);
+  expect(cockpit.get("pri-value").textContent).toBe("91,2");
+  expect(cockpit.get("run-delta").innerHTML).toContain("+4,2 PRI");
+  expect(cockpit.get("run-delta").innerHTML).toContain("Bulgu: -2");
+  expect(cockpit.get("trend-chart").innerHTML).toContain(
+    STUDIO_TEXT.tr.trendTitle,
+  );
+  const summary = "Selected run";
+  cockpit
+    .get("trend-chart")
+    .fire("focusin", { closest: () => ({ dataset: { runSummary: summary } }) });
+  expect(cockpit.get("trend-readout").textContent).toBe(summary);
+  cockpit.get("btn-lang").fire("click");
+  expect(cockpit.get("run-delta").innerHTML).toContain("+4.2 PRI");
+  expect(cockpit.get("trend-chart").innerHTML).toContain(
+    STUDIO_TEXT.en.trendTitle,
+  );
+});
 
 it("switches all marked copy, form attributes, history, escalation, and the certificate link both ways", async () => {
   const cockpit = openCockpit(async () => Response.json(state));
@@ -198,6 +289,13 @@ it("localizes busy and error states, keeps the last good scorecard, and recovers
     STUDIO_TEXT.en.historyEmpty,
   );
   expect(cockpit.get("repair-escalation").hidden).toBe(true);
+  expect(cockpit.get("run-delta").hidden).toBe(true);
+  expect(cockpit.get("pri-ring").attributes.get("data-status")).toBe(
+    "unavailable",
+  );
+  expect(cockpit.get("trend-readout").textContent).toBe(
+    STUDIO_TEXT.en.historyEmpty,
+  );
 });
 
 it("shows field-specific Interview guidance in both languages", async () => {

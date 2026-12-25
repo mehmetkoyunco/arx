@@ -39,14 +39,26 @@ export function formatCheckTerminalOutput(
   meta: {
     readonly executedCollectors: readonly string[];
     readonly repairEvaluation?: RepairEvaluation;
+    readonly previousPri?: number;
     readonly quiet: boolean;
   },
 ): string {
   const notes = coverageNotes(scorecard);
-  const headline = `${statusBadge(scorecard.status)}${scorecard.blocked ? " (BLOCKED)" : ""}${notes.length ? " (INCOMPLETE COVERAGE)" : ""} | PRI: ${scorecard.overallScore}/100 | profile=${scorecard.profile} mode=${scorecard.mode} | ${scorecard.durationMs}ms`;
+  const change =
+    meta.previousPri === undefined
+      ? undefined
+      : Number((scorecard.overallScore - meta.previousPri).toFixed(2));
+  const delta =
+    change === undefined
+      ? ""
+      : ` (${change > 0 ? "+" : ""}${change} vs previous)`;
+  const headline = `${statusBadge(scorecard.status)}${scorecard.blocked ? " (BLOCKED)" : ""}${notes.length ? " (INCOMPLETE COVERAGE)" : ""} | PRI: ${scorecard.overallScore}/100${delta} | profile=${scorecard.profile} mode=${scorecard.mode} | ${scorecard.durationMs}ms`;
+  const next = scorecard.findings.some((finding) => finding.autoFixable)
+    ? "Run arx fix to apply safe fixes."
+    : "Run arx ui to open Studio.";
 
   if (meta.quiet) {
-    return headline;
+    return `${headline} | ${next}`;
   }
 
   const lines: string[] = [headline, ""];
@@ -99,6 +111,7 @@ export function formatCheckTerminalOutput(
   lines.push(
     "",
     `Collectors executed (${meta.executedCollectors.length}): ${meta.executedCollectors.join(", ") || "none"}`,
+    next,
   );
 
   return lines.join("\n");

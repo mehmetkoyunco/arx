@@ -4,6 +4,7 @@ import { detectEnvironment } from "@arx-hq/adapters";
 import { EXIT_CODES, type ExitCode } from "@arx-hq/contracts";
 import {
   computeSha256,
+  formatSarifReport,
   loadArxConfig,
   loadManifest,
   readLatestScorecard,
@@ -34,6 +35,8 @@ export async function runReportCommand(
     output = renderHtmlReport(scorecard);
   } else if (format === "certificate") {
     output = renderCertificateHtml(scorecard);
+  } else if (format === "sarif") {
+    output = formatSarifReport(scorecard);
   } else {
     output = renderMarkdownReport(scorecard);
   }

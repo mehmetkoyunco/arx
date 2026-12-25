@@ -1,4 +1,6 @@
 import { STUDIO_TEXT } from "./i18n.js";
+import { PALETTE_SCRIPT } from "./ui-command-palette.js";
+import { FINDINGS_SCRIPT } from "./ui-findings.js";
 
 export function studioClientScript(projectName: string): string {
   const settings = JSON.stringify({
@@ -16,6 +18,13 @@ const CLIENT_SCRIPT = `
   let busy = "load";
   let notice = null;
   let interviewNotice = null;
+  const themeKey = "arx-studio-theme";
+  let theme = "dark";
+  try {
+    if (localStorage.getItem(themeKey) === "light") theme = "light";
+  } catch {
+    theme = "dark";
+  }
   const operations = {
     load: { error: "loadError" },
     check: { button: "btn-check", idle: "check", active: "checking", error: "checkError" },
@@ -34,7 +43,7 @@ const CLIENT_SCRIPT = `
   }
 
   function pill(color, label) {
-    const status = ["green", "yellow", "red"].includes(color) ? color : "yellow";
+    const status = ["green", "yellow", "red"].includes(color) ? color : "neutral";
     return '<span class="pill ' + status + '">' + esc(label) + '</span>';
   }
 
@@ -78,16 +87,49 @@ const CLIENT_SCRIPT = `
       return;
     }
     const format = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" });
-    const rows = history.slice().reverse().map((run) =>
-      '<tr><td><time datetime="' + esc(run.timestamp) + '">' +
-      esc(format.format(new Date(run.timestamp))) +
-      "</time></td><td>" + number(run.score) + "/100</td><td>" +
-      pill(run.status, t[run.status]) + "</td><td>" +
-      esc(run.executedCollectors === null ? t.unknown : number(run.executedCollectors)) +
-      "</td><td>" + esc(t[run.coverage] ?? t.unknown) + "</td></tr>").join("");
-    const headers = [t.timestamp, "PRI", t.status, t.executed, t.coverage]
+    const headings = [t.timestamp, "PRI", t.status, t.executed, t.coverage];
+    const rows = history.slice().reverse().map((run) => {
+      const cells = [
+        '<time datetime="' + esc(run.timestamp) + '">' + esc(format.format(new Date(run.timestamp))) + "</time>",
+        number(run.score) + "/100",
+        pill(run.status, t[run.status]),
+        esc(run.executedCollectors === null ? t.unknown : number(run.executedCollectors)),
+        esc(t[run.coverage] ?? t.unknown),
+      ];
+      return "<tr>" + cells.map((cell, i) =>
+        '<td data-label="' + esc(headings[i]) + '">' + cell + "</td>").join("") + "</tr>";
+    }).join("");
+    const headers = headings
       .map((heading) => '<th scope="col">' + esc(heading) + "</th>").join("");
     panel.innerHTML = "<table><thead><tr>" + headers + "</tr></thead><tbody>" + rows + "</tbody></table>";
+  }
+
+  function renderOverview(vm, t) {
+    const ring = el("pri-ring");
+    ring.setAttribute("data-status", vm?.blocked ? "red" : vm?.incomplete || !vm ? "unavailable" : vm.status);
+    el("pri-progress").setAttribute("stroke-dashoffset", String(100 - (vm?.overallScore ?? 0)));
+    el("pri-value").textContent = vm ? number(vm.overallScore) : "—";
+    const summary = vm?.gauges.find((g) => g.id === "progress");
+    el("pri-summary").hidden = !summary;
+    el("pri-summary").textContent = (lang === "tr" ? summary?.summaryTr : summary?.summaryEn) ?? "";
+    const delta = el("run-delta");
+    const change = vm?.runDelta;
+    delta.hidden = !change;
+    const signed = new Intl.NumberFormat(lang, { signDisplay: "exceptZero", maximumFractionDigits: 2 });
+    delta.innerHTML = !change ? "" :
+      pill(change.provisional || !change.pri ? "neutral" : change.pri > 0 ? "green" : "red", signed.format(change.pri) + " PRI") +
+      pill(change.provisional || !change.findings ? "neutral" : change.findings < 0 ? "green" : "red", t.deltaFindings + ": " + signed.format(change.findings)) +
+      '<span class="delta-caption">' + esc(change.provisional ? t.deltaProvisional : t.deltaBaseline) + "</span>";
+    const svg = (lang === "tr" ? vm?.trendSvgTr : vm?.trendSvg) ?? "";
+    el("trend-chart").innerHTML = svg;
+    el("trend-readout").textContent = svg ? t.trendHint : busy === "load" ? t.loading : t.historyEmpty;
+  }
+
+  function renderTheme(t) {
+    document.documentElement.setAttribute("data-theme", theme);
+    const target = theme === "dark" ? t.switchToLight : t.switchToDark;
+    el("btn-theme").setAttribute("aria-label", target);
+    el("btn-theme").setAttribute("title", target);
   }
 
   function renderEscalation(repair, t) {
@@ -105,22 +147,22 @@ const CLIENT_SCRIPT = `
   function renderScorecard(vm, t) {
     const banner = el("verdict-banner");
     if (!vm) {
-      banner.innerHTML = pill("yellow", busy === "load" ? t.loading : t.noScore);
+      banner.innerHTML = pill("neutral", busy === "load" ? t.loading : t.noScore);
       el("repair-list").textContent = busy === "load" ? t.loading : t.noScore;
       return;
     }
     const verdict = lang === "tr" ? vm.verdictTr : vm.verdictEn;
-    banner.innerHTML = pill(vm.status, verdict + " — PRI " + number(vm.overallScore) + "/100");
+    banner.innerHTML = pill(vm.incomplete && !vm.blocked ? "neutral" : vm.status, verdict);
 
-    el("gauges").innerHTML = vm.gauges.map((g) =>
-      '<div class="card"><div style="color:var(--muted);font-size:0.85rem;">' +
+    el("gauges").innerHTML = vm.gauges.filter((g) => g.id !== "progress").map((g) =>
+      '<div class="card"><div class="gauge-label">' +
       esc(lang === "tr" ? g.labelTr : g.labelEn) + "</div>" +
       (g.score === null
-        ? '<div class="score" style="color:var(--muted);font-size:1.25rem;">' +
+        ? '<div class="score unavailable">' +
           esc(g.status === "unavailable" ? t.unavailable : t.notApplicable) + "</div>"
         : '<div class="score" style="color:var(--' + esc(g.status) + ');">' +
-          number(g.score) + '<span style="font-size:1rem;color:#64748b;">/100</span></div>') +
-      '<div style="font-size:0.84rem;color:#cbd5e1;">' +
+          number(g.score) + '<span>/100</span></div>') +
+      '<div class="gauge-summary">' +
         esc(lang === "tr" ? g.summaryTr : g.summaryEn) + "</div></div>"
     ).join("");
 
@@ -157,6 +199,7 @@ const CLIENT_SCRIPT = `
       });
     }
     el("btn-lang").textContent = lang === "tr" ? "EN" : "TR";
+    renderTheme(t);
     el("btn-cert").href = "/api/certificate?lang=" + lang;
     for (const [id, op] of Object.entries(operations)) {
       if (!op.button) continue;
@@ -168,8 +211,11 @@ const CLIENT_SCRIPT = `
     renderNotice("toast-bar", notice, t);
     renderNotice("interview-result", interviewNotice, t);
     renderEscalation(currentState?.repairState, t);
+    renderOverview(currentState?.viewModel, t);
     renderScorecard(currentState?.viewModel, t);
     renderHistory(currentState?.viewModel?.historyPoints ?? [], t);
+    renderFindings(t);
+    renderPalette();
     if (currentState?.appUrl && !el("preview-url").value) {
       el("preview-url").value = currentState.appUrl;
     }
@@ -239,6 +285,21 @@ const CLIENT_SCRIPT = `
     lang = lang === "tr" ? "en" : "tr";
     render();
   });
+  el("btn-theme").addEventListener("click", () => {
+    theme = theme === "dark" ? "light" : "dark";
+    renderTheme(i18n[lang]);
+    try {
+      localStorage.setItem(themeKey, theme);
+    } catch {
+      return;
+    }
+  });
+  for (const eventName of ["pointerover", "focusin", "click"]) {
+    el("trend-chart").addEventListener(eventName, (event) => {
+      const point = event.target.closest("[data-run-summary]");
+      if (point) el("trend-readout").textContent = point.dataset.runSummary;
+    });
+  }
   el("btn-check").addEventListener("click", () => perform("check", async () => {
     currentState = requireState(await post("/api/check", { tier: "T2" }));
     notice = { key: "checkSuccess" };
@@ -282,6 +343,9 @@ const CLIENT_SCRIPT = `
       if (value) el("preview-frame").src = value;
     });
   });
+
+  ${FINDINGS_SCRIPT}
+  ${PALETTE_SCRIPT}
 
   perform("load", async () => {
     currentState = requireState(await requestJson("/api/state"));

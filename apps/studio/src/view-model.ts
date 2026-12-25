@@ -8,8 +8,14 @@ import {
   type TrafficLightStatus,
 } from "@arx-hq/contracts";
 import { STUDIO_TEXT, type StudioLanguage } from "./i18n.js";
+import {
+  calculateRunDelta,
+  renderPriTrend,
+  STUDIO_HISTORY_LIMIT,
+  type StudioHistoryPoint,
+} from "./ui-trends.js";
 
-export const STUDIO_HISTORY_LIMIT = 12;
+export { STUDIO_HISTORY_LIMIT } from "./ui-trends.js";
 
 export interface ExecutiveGauge {
   readonly id: "progress" | "health" | "security" | "designSpeed";
@@ -48,13 +54,10 @@ export interface StudioViewModel {
   readonly radarSvg: string;
   readonly radarSvgTr: string;
   readonly repairCards: readonly StudioRepairCard[];
-  readonly historyPoints: readonly {
-    readonly timestamp: string;
-    readonly score: number;
-    readonly status: TrafficLightStatus;
-    readonly executedCollectors: number | null;
-    readonly coverage: "complete" | "incomplete" | "unknown";
-  }[];
+  readonly historyPoints: readonly StudioHistoryPoint[];
+  readonly trendSvg: string;
+  readonly trendSvgTr: string;
+  readonly runDelta: ReturnType<typeof calculateRunDelta>;
 }
 
 function summarizeGauge(
@@ -101,7 +104,7 @@ export function renderStudioRadarSvg(
       const a = (Math.PI * 2 * idx) / count - Math.PI / 2;
       return `${(cx + Math.cos(a) * maxR * ratio).toFixed(1)},${(cy + Math.sin(a) * maxR * ratio).toFixed(1)}`;
     }).join(" ");
-    return `<polygon points="${pts}" fill="none" stroke="#334155" stroke-width="1" opacity="0.45"/>`;
+    return `<polygon points="${pts}" fill="none" stroke="var(--border, #334155)" stroke-width="1" opacity="0.7"/>`;
   });
 
   const axes = PILLARS.map((pillar, idx) => {
@@ -115,7 +118,7 @@ export function renderStudioRadarSvg(
       pillarStatus === "skipped" || pillarStatus === "not_applicable"
         ? t.notApplicable
         : t[pillarStatus];
-    return `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#475569" stroke-width="1" opacity="0.4"/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="9" font-weight="600" fill="#cbd5e1"><title>${pillar}: ${status}</title>${pillar}</text>`;
+    return `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="var(--border, #475569)" stroke-width="1" opacity="0.65"/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="9" font-weight="600" fill="var(--muted, #cbd5e1)"><title>${pillar}: ${status}</title>${pillar}</text>`;
   });
 
   const polygonPts = PILLARS.map((pillar, idx) => {
@@ -140,7 +143,7 @@ export function renderStudioRadarSvg(
         ? "rgba(234,179,8,0.28)"
         : "rgba(34,197,94,0.28)";
 
-  return `<svg viewBox="0 0 340 340" width="320" height="320" style="max-width:100%;height:auto;" role="img" aria-label="${t.radar}" xmlns="http://www.w3.org/2000/svg">${rings.join("")}${axes.join("")}<polygon points="${polygonPts}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/></svg>`;
+  return `<svg viewBox="0 0 340 340" width="320" height="320" role="img" aria-label="${t.radar}" xmlns="http://www.w3.org/2000/svg">${rings.join("")}${axes.join("")}<polygon points="${polygonPts}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/></svg>`;
 }
 
 export function buildStudioViewModel(
@@ -248,6 +251,18 @@ export function buildStudioViewModel(
       : (f.evidence.url ?? null),
     autoFixable: f.autoFixable,
   }));
+  const historyPoints: StudioHistoryPoint[] = history
+    .slice(-STUDIO_HISTORY_LIMIT)
+    .map((h) => ({
+      timestamp: h.timestamp,
+      score: h.overallScore,
+      status: h.status,
+      executedCollectors: h.coverage
+        ? h.coverage.collectors.filter((entry) => entry.status === "passed")
+            .length
+        : null,
+      coverage: h.coverage?.status ?? "unknown",
+    }));
 
   return {
     status: scorecard.status,
@@ -269,15 +284,9 @@ export function buildStudioViewModel(
     radarSvg: renderStudioRadarSvg(scorecard),
     radarSvgTr: renderStudioRadarSvg(scorecard, "tr"),
     repairCards,
-    historyPoints: history.slice(-STUDIO_HISTORY_LIMIT).map((h) => ({
-      timestamp: h.timestamp,
-      score: h.overallScore,
-      status: h.status,
-      executedCollectors: h.coverage
-        ? h.coverage.collectors.filter((entry) => entry.status === "passed")
-            .length
-        : null,
-      coverage: h.coverage?.status ?? "unknown",
-    })),
+    historyPoints,
+    trendSvg: renderPriTrend(historyPoints, "en"),
+    trendSvgTr: renderPriTrend(historyPoints, "tr"),
+    runDelta: calculateRunDelta(scorecard, history),
   };
 }
