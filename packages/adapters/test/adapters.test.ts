@@ -15,6 +15,20 @@ describe("@arx-hq/adapters detector and idempotent generators", () => {
     }
   });
 
+  it.each(["pyproject.toml", "requirements.txt", "setup.py"])(
+    "detects a Python project from %s",
+    async (marker) => {
+      const dir = await mkdtemp(path.join(os.tmpdir(), "arx-python-"));
+      tempDirs.push(dir);
+      await writeFile(path.join(dir, marker), "");
+      expect(await detectEnvironment(dir)).toMatchObject({
+        stacks: ["python"],
+        packageManager: "unknown",
+        hasTypeScript: false,
+      });
+    },
+  );
+
   it("detects stack, package manager, suggested profile, and installed AI tools", async () => {
     const dir = await mkdtemp(path.join(os.tmpdir(), "arx-detect-"));
     tempDirs.push(dir);

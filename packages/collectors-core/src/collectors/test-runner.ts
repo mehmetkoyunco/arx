@@ -3,7 +3,11 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
 } from "@arx-hq/contracts";
-import { getPackageManagerRunArgs, runExternalCommand } from "../utils/exec.js";
+import {
+  getPackageManagerRunArgs,
+  requireCommandPrerequisites,
+  runExternalCommand,
+} from "../utils/exec.js";
 import { readPackageJson } from "../utils/files.js";
 
 const FAILURE_PATTERNS = [
@@ -60,6 +64,7 @@ export function createTestRunnerCollector(): CollectorPlugin {
         },
       });
 
+      requireCommandPrerequisites(result, command);
       if (result.exitCode === 0) {
         return [];
       }

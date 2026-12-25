@@ -27,6 +27,58 @@ describe("@arx-hq/cli end-to-end command behavior", () => {
     }
   });
 
+  it("doctor reads and budgets lowercase agents.md", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "arx-doctor-agents-"));
+    tempDirs.push(dir);
+    await writeFile(path.join(dir, "agents.md"), "# Rules\n");
+    const doctorIo = createCaptureIo();
+    await runCli(["doctor", "--json", "--cwd", dir], doctorIo.io);
+    expect(JSON.parse(doctorIo.out.join("\n"))).toMatchObject({
+      checks: expect.arrayContaining([
+        { name: "agents-md", status: "ok", detail: "1 / 200 lines" },
+      ]),
+    });
+  });
+
+  it("check reports unavailable project scripts without fake test or build findings", async () => {
+    const dir = await mkdtemp(
+      path.join(os.tmpdir(), "arx-check-prerequisites-"),
+    );
+    tempDirs.push(dir);
+    const missingTool = "arx-test-fixture-uninstalled-tool";
+    await writeFile(
+      path.join(dir, "package.json"),
+      JSON.stringify({
+        name: "missing-prerequisites",
+        scripts: { test: missingTool, build: missingTool },
+      }),
+    );
+    const checkIo = createCaptureIo();
+    expect(await runCli(["check", "--json", "--cwd", dir], checkIo.io)).toBe(
+      EXIT_CODES.YELLOW,
+    );
+    expect(JSON.parse(checkIo.out.join("\n"))).toMatchObject({
+      scorecard: {
+        findings: [],
+        coverage: {
+          status: "incomplete",
+          collectors: expect.arrayContaining([
+            expect.objectContaining({
+              name: "test-runner",
+              status: "unavailable",
+              reason: expect.stringContaining("Install project dependencies"),
+            }),
+            expect.objectContaining({
+              name: "ops-build",
+              status: "unavailable",
+              reason: expect.stringContaining("Install project dependencies"),
+            }),
+          ]),
+        },
+      },
+    });
+  });
+
   it.each([
     {
       manager: "npm",

@@ -258,3 +258,7 @@ All significant architectural, tooling, schema, and trade-off decisions are reco
 ## ADR-023: Readiness Certificate and SARIF
 - **Decision:** Keep the Studio certificate printable and self-contained. Hash the scorecard with recursively sorted object keys and preserve array order. Copy a Markdown image link without loading it in Studio.
 - **Consequences:** The digest is an integrity reference, not a signature. SARIF exports local artifact URIs and normalized web paths; CLI PRI comparisons use the last complete historical run and leave machine-readable check output unchanged.
+
+## ADR-024: Field Accuracy for Local Checks
+- **Decision:** Treat missing command prerequisites as unavailable coverage. Keep file-backed fixture findings visible without using them to block the production gate; keep type-only references in file reachability but not in the runtime cycle graph.
+- **Consequences:** External projects can report provisional scores until tools are installed. Python project detection describes the stack, not Python-specific analysis coverage.

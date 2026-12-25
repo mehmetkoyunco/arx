@@ -4,6 +4,7 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
   type MetricFinding,
+  noteNonProductionFinding,
 } from "@arx-hq/contracts";
 import { isSuppressedAtLine, TS_JS_EXT, walkFiles } from "../utils/walk.js";
 
@@ -28,7 +29,7 @@ export function scanWebhookSignature(
   }
 
   return [
-    {
+    noteNonProductionFinding({
       id: "SEC-07",
       fingerprint: createFindingFingerprint({
         id: "SEC-07",
@@ -45,7 +46,7 @@ export function scanWebhookSignature(
       autoFixable: false,
       repairHint: `Verify the raw request body signature (e.g. Stripe constructEvent, Polar validateEvent, or HMAC + timingSafeEqual) before processing events in ${relFile}.`,
       collector: "sec-webhook",
-    },
+    }),
   ];
 }
 

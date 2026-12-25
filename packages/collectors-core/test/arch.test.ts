@@ -5,6 +5,7 @@ import { defineArxConfig, type ExecutionContext } from "@arx-hq/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import { createArchCircularCollector } from "../src/collectors/arch-circular.js";
 import { createArchDocLintCollector } from "../src/collectors/arch-doc-lint.js";
+import { createCodeDeadCollector } from "../src/collectors/code-dead.js";
 
 function makeExecCtx(rootDir: string): ExecutionContext {
   return {
@@ -26,6 +27,31 @@ describe("ARCH collectors (ARCH-02, ARCH-03, ARCH-04, ARCH-05)", () => {
     for (const dir of tempDirs.splice(0)) {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+
+  it("tracks CommonJS edges and excludes type-only edges from runtime cycles", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "arx-dependency-edges-"));
+    tempDirs.push(dir);
+    const files = {
+      "index.cjs": "require('./runtime.cjs');",
+      "runtime.cjs": "require('./index.cjs');",
+      "types.ts":
+        "import type { Other } from './other'; export type Data = Other;",
+      "other.ts": "export type { Data as Other } from './types';",
+    };
+    await Promise.all(
+      Object.entries(files).map(([file, content]) =>
+        writeFile(path.join(dir, file), content),
+      ),
+    );
+    const ctx = makeExecCtx(dir);
+    const cycles = await createArchCircularCollector().run(ctx);
+    expect(cycles.map((finding) => finding.evidence.snippet)).toEqual([
+      "index.cjs -> runtime.cjs -> index.cjs",
+    ]);
+    expect(await createCodeDeadCollector().run(ctx)).toEqual([]);
+    await writeFile(path.join(dir, "runtime.cjs"), "module.exports = 1;");
+    expect(await createArchCircularCollector().run(ctx)).toEqual([]);
   });
 
   it("ARCH-03/04/05 passes valid docs and catches oversized STATUS/AGENTS + broken ARCHITECTURE links", async () => {

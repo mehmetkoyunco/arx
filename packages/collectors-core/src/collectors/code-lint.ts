@@ -4,7 +4,11 @@ import {
   createFindingFingerprint,
   type MetricFinding,
 } from "@arx-hq/contracts";
-import { resolveToolCommand, runExternalCommand } from "../utils/exec.js";
+import {
+  requireCommandPrerequisites,
+  resolveToolCommand,
+  runExternalCommand,
+} from "../utils/exec.js";
 import { pathExists, toPosixPath } from "../utils/files.js";
 
 const ESLINT_CONFIG_FILES = [
@@ -181,6 +185,7 @@ export function createCodeLintCollector(): CollectorPlugin {
           ["check", "--colors=off", "."],
           { cwd: ctx.rootDir },
         );
+        requireCommandPrerequisites(result, biomeBin);
         if (result.exitCode === 0) {
           return [];
         }
@@ -217,6 +222,7 @@ export function createCodeLintCollector(): CollectorPlugin {
         ["--format", "json", "."],
         { cwd: ctx.rootDir },
       );
+      requireCommandPrerequisites(result, eslintBin);
       if (result.exitCode === 0) {
         return [];
       }

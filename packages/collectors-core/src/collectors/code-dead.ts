@@ -31,6 +31,7 @@ const SCRIPT_FILE_REF_REGEX =
 export function extractRelativeSpecifiers(
   filePath: string,
   content: string,
+  runtimeOnly = false,
 ): string[] {
   const sourceFile = ts.createSourceFile(
     filePath,
@@ -51,16 +52,22 @@ export function extractRelativeSpecifiers(
       ts.isImportDeclaration(node) &&
       ts.isStringLiteral(node.moduleSpecifier)
     ) {
-      record(node.moduleSpecifier.text);
+      if (!runtimeOnly || !node.importClause?.isTypeOnly) {
+        record(node.moduleSpecifier.text);
+      }
     } else if (
       ts.isExportDeclaration(node) &&
       node.moduleSpecifier &&
       ts.isStringLiteral(node.moduleSpecifier)
     ) {
-      record(node.moduleSpecifier.text);
+      if (!runtimeOnly || !node.isTypeOnly) {
+        record(node.moduleSpecifier.text);
+      }
     } else if (
       ts.isCallExpression(node) &&
-      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+        (ts.isIdentifier(node.expression) &&
+          node.expression.text === "require")) &&
       node.arguments.length === 1
     ) {
       const arg = node.arguments[0];

@@ -95,7 +95,11 @@ export function createArchCircularCollector(): CollectorPlugin {
           "utf8",
         );
         const deps: string[] = [];
-        for (const specifier of extractRelativeSpecifiers(relFile, content)) {
+        for (const specifier of extractRelativeSpecifiers(
+          relFile,
+          content,
+          true,
+        )) {
           const resolved = resolveLocalImport(relFile, specifier, allSet);
           if (resolved && resolved !== relFile) {
             deps.push(resolved);

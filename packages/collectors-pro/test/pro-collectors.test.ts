@@ -24,6 +24,10 @@ describe("@arx-hq/collectors-pro security, ops, and telemetry collectors", () =>
     expect(findings).toHaveLength(1);
     expect(findings[0]?.id).toBe("SEC-04");
     expect(findings[0]?.severity).toBe("blocker");
+    expect(
+      scanVibeAuthAst("examples/app/api/orders/route.ts", unprotected)[0]
+        ?.severity,
+    ).toBe("low");
 
     const protectedRoute =
       "export async function POST(req: Request) { const session = await getSession(req); if (!session) return new Response('401', { status: 401 }); return Response.json({ ok: true }); }\n";
@@ -48,6 +52,19 @@ describe("@arx-hq/collectors-pro security, ops, and telemetry collectors", () =>
     expect(bad).toHaveLength(1);
     expect(bad[0]?.id).toBe("SEC-05");
     expect(bad[0]?.severity).toBe("critical");
+    expect(
+      scanSqlMigrationsForRls([
+        {
+          file: "supabase/migrations/001_init.sql",
+          content: "CREATE TABLE invoices (id int);",
+        },
+        {
+          file: "examples/db/schema.sql",
+          content:
+            "ALTER TABLE invoices ENABLE ROW LEVEL SECURITY; CREATE POLICY example ON invoices USING (true); CREATE TABLE sample (id int);",
+        },
+      ]).map(({ severity }) => severity),
+    ).toEqual(["critical", "low"]);
 
     const good = scanSqlMigrationsForRls([
       {
@@ -72,6 +89,12 @@ describe("@arx-hq/collectors-pro security, ops, and telemetry collectors", () =>
     expect(bad).toHaveLength(1);
     expect(bad[0]?.id).toBe("SEC-07");
     expect(bad[0]?.severity).toBe("blocker");
+    expect(
+      scanWebhookSignature(
+        "fixtures/src/app/api/webhooks/stripe/route.ts",
+        unsigned,
+      )[0]?.severity,
+    ).toBe("low");
 
     const signed =
       'export async function POST(req: Request) { const sig = req.headers.get("stripe-signature"); return stripe.webhooks.constructEvent(await req.text(), sig, secret); }\n';
@@ -86,6 +109,9 @@ describe("@arx-hq/collectors-pro security, ops, and telemetry collectors", () =>
     const bad = scanPiiLogLeaks("src/auth/login.ts", leaky);
     expect(bad).toHaveLength(1);
     expect(bad[0]?.id).toBe("SEC-10");
+    expect(scanPiiLogLeaks("benchmarks/login.ts", leaky)[0]?.severity).toBe(
+      "low",
+    );
 
     const safe =
       "export function login(user: { id: string }) { console.log('logged in', user.id); }\n";
@@ -105,6 +131,15 @@ describe("@arx-hq/collectors-pro security, ops, and telemetry collectors", () =>
     expect(destructive).toHaveLength(1);
     expect(destructive[0]?.id).toBe("OPS-06");
     expect(destructive[0]?.severity).toBe("critical");
+    expect(
+      scanDestructiveSqlMigration(
+        "examples/tutorial/schema.sql",
+        "DROP TABLE users;",
+      )[0],
+    ).toMatchObject({
+      severity: "low",
+      plainSummary: expect.stringContaining("Non-production path"),
+    });
 
     const approved = scanDestructiveSqlMigration(
       "migrations/002_drop.sql",
