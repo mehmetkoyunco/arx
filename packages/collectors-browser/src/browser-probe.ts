@@ -42,12 +42,13 @@ export interface ViewportProbeSnapshot {
   readonly cwv: CwvMetrics;
 }
 
-export interface BrowserProbeResult {
-  readonly available: boolean;
-  readonly reason?: string;
+export type BrowserProbeResult = {
   readonly url: string;
   readonly viewports: readonly ViewportProbeSnapshot[];
-}
+} & (
+  | { readonly available: true }
+  | { readonly available: false; readonly reason: string }
+);
 
 export interface BrowserProbe {
   probeUrl(
@@ -102,16 +103,18 @@ async function dynamicImportOptional<T>(moduleName: string): Promise<T | null> {
   }
 }
 
-export function createPlaywrightBrowserProbe(): BrowserProbe {
+export function createPlaywrightBrowserProbe(
+  loadPlaywright = () =>
+    dynamicImportOptional<PlaywrightLikeModule>("playwright"),
+): BrowserProbe {
   return {
     async probeUrl(url, viewports) {
-      const pw =
-        await dynamicImportOptional<PlaywrightLikeModule>("playwright");
+      const pw = await loadPlaywright();
       if (!pw?.chromium) {
         return {
           available: false,
           reason:
-            "Optional peer dependency 'playwright' is not installed; live T3 viewport probe skipped.",
+            "Playwright is unavailable. Install the optional playwright dependency to run live T3 viewport checks.",
           url,
           viewports: [],
         };
@@ -121,7 +124,18 @@ export function createPlaywrightBrowserProbe(): BrowserProbe {
         "@axe-core/playwright",
       );
       const AxeCtor = axeMod?.AxeBuilder ?? axeMod?.default;
-      const browser = await pw.chromium.launch({ headless: true });
+      let browser: PlaywrightLikeBrowser;
+      try {
+        browser = await pw.chromium.launch({ headless: true });
+      } catch {
+        return {
+          available: false,
+          reason:
+            "Playwright could not launch Chromium. Install Chromium and its runtime dependencies.",
+          url,
+          viewports: [],
+        };
+      }
 
       try {
         const snapshots: ViewportProbeSnapshot[] = [];

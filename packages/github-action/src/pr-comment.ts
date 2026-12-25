@@ -1,8 +1,17 @@
-import { PILLARS, type ScorecardSnapshot } from "@arx-hq/contracts";
+import {
+  hasPillarScore,
+  PILLARS,
+  type PillarStatus,
+  pillarStatusLabel,
+  type ScorecardSnapshot,
+} from "@arx-hq/contracts";
 
 export const ARX_PR_COMMENT_MARKER = "<!-- ARX:PR-COMMENT -->" as const;
 
 export function buildVerifiedBadgeUrl(scorecard: ScorecardSnapshot): string {
+  if (!scorecard.blocked && scorecard.coverage?.status === "incomplete") {
+    return "https://img.shields.io/badge/Arx-Incomplete_coverage-ca8a04";
+  }
   const score = Math.round(scorecard.overallScore);
   const color =
     scorecard.blocked || scorecard.status === "red"
@@ -17,10 +26,14 @@ export function buildVerifiedBadgeUrl(scorecard: ScorecardSnapshot): string {
 export function buildVerifiedBadgeMarkdown(
   scorecard: ScorecardSnapshot,
 ): string {
-  return `![Verified by Arx](${buildVerifiedBadgeUrl(scorecard)})`;
+  const label =
+    scorecard.coverage?.status === "incomplete"
+      ? "Incomplete Arx coverage"
+      : "Verified by Arx";
+  return `![${label}](${buildVerifiedBadgeUrl(scorecard)})`;
 }
 
-function statusEmoji(status: "green" | "yellow" | "red" | "skipped"): string {
+function statusEmoji(status: PillarStatus): string {
   switch (status) {
     case "green":
       return "🟢 GREEN";
@@ -28,18 +41,21 @@ function statusEmoji(status: "green" | "yellow" | "red" | "skipped"): string {
       return "🟡 YELLOW";
     case "red":
       return "🔴 RED";
-    case "skipped":
-      return "⚪ SKIPPED";
+    default:
+      return `⚪ ${pillarStatusLabel(status)}`;
   }
 }
 
 export function formatPrComment(scorecard: ScorecardSnapshot): string {
   const badge = buildVerifiedBadgeMarkdown(scorecard);
+  const coverage = scorecard.coverage;
+  const incomplete = coverage?.status === "incomplete";
   const lines: string[] = [
     ARX_PR_COMMENT_MARKER,
     `## ${statusEmoji(scorecard.status)}${scorecard.blocked ? " (HARD GATE BLOCKED)" : ""} — Arx Quality & Security Gate`,
     "",
     `${badge}  **PRI:** \`${scorecard.overallScore}/100\` | **Profile:** \`${scorecard.profile}\` | **Mode:** \`${scorecard.mode}\``,
+    ...(incomplete ? ["", `**Incomplete coverage:** ${coverage.reason}`] : []),
     "",
     "| Pillar | Status | Score | Weight | Blocker | Critical | High | Medium | Low |",
     "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
@@ -47,18 +63,25 @@ export function formatPrComment(scorecard: ScorecardSnapshot): string {
 
   for (const pillar of PILLARS) {
     const s = scorecard.pillarScores[pillar];
-    if (s.status === "skipped") {
-      continue;
-    }
     lines.push(
-      `| \`${pillar}\` | ${statusEmoji(s.status)} | ${s.score} | ${Math.round(s.weight * 100)}% | ${s.counts.blocker} | ${s.counts.critical} | ${s.counts.high} | ${s.counts.medium} | ${s.counts.low} |`,
+      `| \`${pillar}\` | ${statusEmoji(s.status)} | ${hasPillarScore(s.status) ? s.score : "—"} | ${Math.round(s.weight * 100)}% | ${s.counts.blocker} | ${s.counts.critical} | ${s.counts.high} | ${s.counts.medium} | ${s.counts.low} |`,
     );
   }
 
   lines.push("");
+  if (incomplete) {
+    for (const collector of coverage.collectors) {
+      if (collector.status === "unavailable") {
+        lines.push(`- ${collector.name}: ${collector.reason}`);
+      }
+    }
+    lines.push("");
+  }
   if (scorecard.repairQueue.length === 0) {
     lines.push(
-      "All active quality and security checks passed with **0 actionable findings**.",
+      incomplete
+        ? "**0 actionable findings** from the checks that ran."
+        : "All active quality and security checks passed with **0 actionable findings**.",
     );
   } else {
     lines.push(

@@ -1,8 +1,9 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import * as collectors from "@arx-hq/collectors-core";
 import { EXIT_CODES } from "@arx-hq/contracts";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ARX_PR_COMMENT_MARKER,
   buildVerifiedBadgeMarkdown,
@@ -18,6 +19,95 @@ describe("@arx-hq/github-action PR gate, badge & comment upsert", () => {
     for (const dir of tempDirs.splice(0)) {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+
+  it("passes the captured token to GitHub but not to collector subprocesses", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "arx-gha-isolation-"));
+    tempDirs.push(dir);
+    const eventPath = path.join(dir, "event.json");
+    await writeFile(eventPath, '{"pull_request":{"number":42}}');
+    vi.stubEnv("GITHUB_TOKEN", "test-fallback");
+    vi.stubEnv("INPUT_GITHUB_TOKEN", "test-comment");
+    vi.stubEnv("INPUT_GITHUB-TOKEN", "test-comment");
+    vi.stubEnv("ARX_TEST_ENV_VAR", "retained");
+    vi.stubEnv("GITHUB_WORKSPACE", dir);
+    vi.stubEnv("GITHUB_REPOSITORY", "arx-hq/demo");
+    vi.stubEnv("GITHUB_EVENT_PATH", eventPath);
+    vi.stubEnv("INPUT_TIER", "T1");
+    vi.stubEnv("INPUT_COMMENT_PR", "true");
+    const observed: string[] = [];
+    const factory = vi
+      .spyOn(collectors, "createCoreCollectors")
+      .mockReturnValue([
+        {
+          name: "env-probe",
+          pillar: "CODE",
+          tier: "T1",
+          supportedStacks: ["*"],
+          detect: async () => true,
+          async run() {
+            const probe = await collectors.runExternalCommand(
+              process.execPath,
+              [
+                "-p",
+                `JSON.stringify([process.env.GITHUB_TOKEN !== undefined,
+                process.env.INPUT_GITHUB_TOKEN !== undefined,
+                process.env["INPUT_GITHUB-TOKEN"] !== undefined,
+                process.env.ARX_TEST_ENV_VAR])`,
+              ],
+              { cwd: dir },
+            );
+            observed.push(probe.stdout);
+            return [];
+          },
+        },
+      ]);
+    const fetchFn = vi.fn<typeof fetch>(async (_input, init) =>
+      init?.method === "POST"
+        ? new Response('{"id":10}', { status: 201 })
+        : new Response("[]", { status: 200 }),
+    );
+    try {
+      const result = await runGithubActionFromEnv(process.env, fetchFn);
+      expect(observed).toEqual(['[false,false,false,"retained"]']);
+      expect(result.commentAction).toBe("created");
+      expect(fetchFn).toHaveBeenCalledTimes(2);
+      for (const [, request] of fetchFn.mock.calls) {
+        expect(new Headers(request?.headers).get("authorization")).toBe(
+          "Bearer test-comment",
+        );
+      }
+    } finally {
+      factory.mockRestore();
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("reports an unavailable audit as incomplete without a verified badge", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "arx-gha-incomplete-"));
+    tempDirs.push(dir);
+    await mkdir(path.join(dir, ".arx/cache"), { recursive: true });
+    await writeFile(path.join(dir, ".arx/cache/audit.json"), "invalid audit");
+    const outputPath = path.join(dir, "github-output.txt");
+    const result = await runGithubAction({
+      rootDir: dir,
+      tier: "T2",
+      githubOutputPath: outputPath,
+    });
+    expect(result.exitCode).toBe(EXIT_CODES.YELLOW);
+    expect(result.commentMarkdown).toContain("Incomplete coverage");
+    expect(result.commentMarkdown).toContain("UNAVAILABLE");
+    expect(result.commentMarkdown).toContain(
+      "Cached dependency audit report is invalid",
+    );
+    expect(result.commentMarkdown).toContain("NOT APPLICABLE");
+    expect(result.commentMarkdown).not.toContain(
+      "All active quality and security checks passed",
+    );
+    expect(buildVerifiedBadgeMarkdown(result.scorecard)).not.toContain(
+      "Verified_by_Arx",
+    );
+    expect(await readFile(outputPath, "utf8")).toContain("exit-code=1");
   });
 
   it("runs gate, writes GITHUB_OUTPUT & step summary, and creates/updates PR comments idempotently", async () => {

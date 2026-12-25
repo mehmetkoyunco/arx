@@ -1,6 +1,7 @@
 import {
   type BudgetsConfig,
   type CollectorPlugin,
+  CollectorUnavailableError,
   createFindingFingerprint,
   type MetricFinding,
 } from "@arx-hq/contracts";
@@ -95,6 +96,9 @@ export function createPerfCwvCollector(
         ctx.config.appUrl,
         ctx.config.viewports,
       );
+      if (!result.available) {
+        throw new CollectorUnavailableError(result.reason);
+      }
       return evaluateCwvProbe(result, ctx.config.budgets);
     },
   };

@@ -1,5 +1,6 @@
 import {
   type CollectorPlugin,
+  CollectorUnavailableError,
   createFindingFingerprint,
   type MetricFinding,
 } from "@arx-hq/contracts";
@@ -141,6 +142,9 @@ export function createDesignBrowserCollector(
         ctx.config.appUrl,
         ctx.config.viewports,
       );
+      if (!result.available) {
+        throw new CollectorUnavailableError(result.reason);
+      }
       return evaluateDesignProbe(result);
     },
   };

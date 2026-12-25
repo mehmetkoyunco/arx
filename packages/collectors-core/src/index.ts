@@ -28,6 +28,7 @@ export * from "./collectors/sec-env-git.js";
 export * from "./collectors/sec-secrets.js";
 export * from "./collectors/sec-unsafe-ast.js";
 export * from "./collectors/test-runner.js";
+export * from "./safe-fix.js";
 export * from "./utils/exec.js";
 export * from "./utils/files.js";
 

@@ -3,7 +3,14 @@ import type { Readable, Writable } from "node:stream";
 import { ARX_VERSION, type CollectorPlugin } from "@arx-hq/contracts";
 import { ARX_MCP_TOOLS, executeMcpTool } from "./tools.js";
 
-export const MCP_PROTOCOL_VERSION = "2024-11-05" as const;
+const SUPPORTED_MCP_PROTOCOL_VERSIONS = [
+  "2025-11-25",
+  "2025-06-18",
+  "2025-03-26",
+  "2024-11-05",
+] as const;
+
+export const MCP_PROTOCOL_VERSION = SUPPORTED_MCP_PROTOCOL_VERSIONS[0];
 
 export interface JsonRpcRequest {
   readonly jsonrpc?: string;
@@ -65,11 +72,16 @@ export async function handleJsonRpcMessage(
   }
 
   if (req.method === "initialize") {
+    const requestedVersion = req.params?.protocolVersion;
+    const protocolVersion =
+      SUPPORTED_MCP_PROTOCOL_VERSIONS.find(
+        (version) => version === requestedVersion,
+      ) ?? MCP_PROTOCOL_VERSION;
     return {
       jsonrpc: "2.0",
       id: responseId,
       result: {
-        protocolVersion: MCP_PROTOCOL_VERSION,
+        protocolVersion,
         capabilities: {
           tools: {},
         },

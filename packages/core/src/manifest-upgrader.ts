@@ -10,6 +10,7 @@ import {
   type ManifestEntry,
   ManifestSchema,
 } from "@arx-hq/contracts";
+import { writeFileAtomically } from "./atomic-write.js";
 import {
   createSimpleDiffPreview,
   type MergeStyle,
@@ -278,7 +279,11 @@ export async function applySafeUpgrade(
 
   if (!dryRun) {
     const manifestPath = path.resolve(rootDir, ARX_PATHS.MANIFEST);
-    await writeTextFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+    await mkdir(path.dirname(manifestPath), { recursive: true });
+    await writeFileAtomically(
+      manifestPath,
+      `${JSON.stringify(manifest, null, 2)}\n`,
+    );
   }
 
   const conflicts = actions.filter((action) => action.action === "conflict");

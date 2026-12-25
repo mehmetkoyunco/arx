@@ -26,6 +26,16 @@ export interface FixResult {
   readonly messages: readonly string[];
 }
 
+export class CollectorUnavailableError extends Error {
+  constructor(
+    reason: string,
+    readonly findings: readonly MetricFinding[] = [],
+  ) {
+    super(reason);
+    this.name = "CollectorUnavailableError";
+  }
+}
+
 export interface CollectorPlugin {
   readonly name: string;
   readonly pillar: Pillar;

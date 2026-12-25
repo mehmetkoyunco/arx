@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { EXIT_CODES } from "@arx-hq/contracts";
+import { ARX_VERSION, EXIT_CODES } from "@arx-hq/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import { runCli } from "../src/index.js";
 
@@ -25,6 +25,115 @@ describe("@arx-hq/cli end-to-end command behavior", () => {
     for (const dir of tempDirs.splice(0)) {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+
+  it.each([
+    {
+      manager: "npm",
+      lockfile: "package-lock.json",
+      lockfileContents:
+        '{"name":"fresh-project","lockfileVersion":3,"packages":{"":{"name":"fresh-project"}}}',
+      setup: "cache: npm",
+      install: "npm ci",
+      check: "npx --yes",
+    },
+    {
+      manager: "pnpm",
+      lockfile: "pnpm-lock.yaml",
+      lockfileContents: "lockfileVersion: '9.0'\nimporters:\n  .: {}\n",
+      setup: "uses: pnpm/action-setup@v6",
+      install: "pnpm install --frozen-lockfile",
+      check: "pnpm dlx",
+    },
+    {
+      manager: "yarn",
+      lockfile: "yarn.lock",
+      lockfileContents: "# yarn lockfile v1\n",
+      setup: "run: corepack enable yarn",
+      install: "yarn install --frozen-lockfile",
+      check: "npx --yes",
+    },
+    {
+      manager: "bun",
+      lockfile: "bun.lock",
+      lockfileContents:
+        '{"lockfileVersion":1,"workspaces":{"":{"name":"fresh-project"}},"packages":{}}',
+      setup: "uses: oven-sh/setup-bun@v2",
+      install: "bun install --frozen-lockfile",
+      check: "bunx",
+    },
+  ])(
+    "generates a pinned CI workflow for a fresh $manager project",
+    async ({ manager, lockfile, lockfileContents, setup, install, check }) => {
+      const dir = await mkdtemp(path.join(os.tmpdir(), `arx-init-${manager}-`));
+      tempDirs.push(dir);
+      await writeFile(
+        path.join(dir, "package.json"),
+        '{"name":"fresh-project","version":"1.0.0"}',
+      );
+      await writeFile(path.join(dir, lockfile), lockfileContents);
+
+      const { io } = createCaptureIo();
+      expect(await runCli(["init", "--cwd", dir], io)).toBe(EXIT_CODES.GREEN);
+      const yaml = await readFile(
+        path.join(dir, ".github/workflows/ci.yml"),
+        "utf8",
+      );
+      const installStep = [
+        "      - name: Install dependencies",
+        `        run: ${install}`,
+        "      - name: Run Arx Quality Gate",
+        `        run: ${check} @arx-hq/cli@${ARX_VERSION} check --ci`,
+      ].join("\n");
+      expect(yaml).toContain("uses: actions/setup-node@v4");
+      expect(yaml).toContain(setup);
+      expect(yaml).toContain(installStep);
+      expect(yaml.indexOf(setup)).toBeLessThan(yaml.indexOf(installStep));
+      expect(yaml).not.toMatch(/\brun: (?:npx arx|pnpm exec arx)\b/);
+      if (manager !== "npm") {
+        expect(yaml).not.toContain("run: npm ci");
+      }
+    },
+  );
+
+  it("returns an incomplete non-green gate when the requested pillar has no collectors in the tier", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "arx-cli-no-coverage-"));
+    tempDirs.push(dir);
+    const args = ["check", "--pillar", "TEST", "--tier", "T1", "--cwd", dir];
+    const json = createCaptureIo();
+    expect(await runCli([...args, "--json"], json.io)).toBe(EXIT_CODES.YELLOW);
+    expect(JSON.parse(json.out.join("\n"))).toMatchObject({
+      executedCollectors: [],
+      scorecard: {
+        status: "yellow",
+        overallScore: 0,
+        coverage: {
+          status: "incomplete",
+          reason: "No scored checks completed for this run.",
+        },
+        pillarScores: { TEST: { status: "not_applicable" } },
+      },
+    });
+
+    const terminal = createCaptureIo();
+    expect(await runCli(args, terminal.io)).toBe(EXIT_CODES.YELLOW);
+    expect(terminal.out.join("\n")).toContain("INCOMPLETE COVERAGE");
+    expect(terminal.out.join("\n")).toContain("NOT APPLICABLE");
+    expect(terminal.out.join("\n")).not.toContain("Ready to ship");
+
+    const certificate = createCaptureIo();
+    expect(
+      await runCli(
+        ["report", "--format", "certificate", "--cwd", dir],
+        certificate.io,
+      ),
+    ).toBe(EXIT_CODES.GREEN);
+    expect(certificate.out.join("\n")).toContain(
+      "NOT VERIFIED — INCOMPLETE COVERAGE",
+    );
+    expect(certificate.out.join("\n")).not.toContain(
+      "VERIFIED PRODUCTION READY",
+    );
   });
 
   it("supports init --dry-run, init, check, report (md/json/html), doctor, and update", async () => {

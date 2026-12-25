@@ -58,8 +58,25 @@ export type MaturityMode = (typeof MATURITY_MODES)[number];
 export const TRAFFIC_LIGHT_STATUSES = ["green", "yellow", "red"] as const;
 export type TrafficLightStatus = (typeof TRAFFIC_LIGHT_STATUSES)[number];
 
-export const PILLAR_STATUSES = ["green", "yellow", "red", "skipped"] as const;
+export const PILLAR_STATUSES = [
+  ...TRAFFIC_LIGHT_STATUSES,
+  "not_applicable",
+  "unavailable",
+  "skipped",
+] as const;
 export type PillarStatus = (typeof PILLAR_STATUSES)[number];
+
+export function hasPillarScore(
+  status: PillarStatus,
+): status is TrafficLightStatus {
+  return status === "green" || status === "yellow" || status === "red";
+}
+
+export function pillarStatusLabel(status: PillarStatus): string {
+  return status === "skipped" || status === "not_applicable"
+    ? "NOT APPLICABLE"
+    : status.toUpperCase();
+}
 
 export const FILE_OWNERSHIP_MODES = [
   "user-owned",

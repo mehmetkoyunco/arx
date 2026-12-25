@@ -157,5 +157,17 @@ describe("@arx-hq/collectors-pro security, ops, and telemetry collectors", () =>
     expect(trend?.runs).toBe(3);
     expect(trend?.priDelta).toBe(14);
     expect(trend?.regressionRatePct).toBe(50);
+    const incomplete: ScorecardSnapshot = {
+      ...base,
+      status: "yellow",
+      overallScore: 0,
+      coverage: { status: "incomplete", reason: "No checks", collectors: [] },
+    };
+    expect(analyzeScorecardTrend([incomplete])).toBeNull();
+    expect(analyzeScorecardTrend([base, incomplete, base])).toMatchObject({
+      runs: 2,
+      priDelta: 0,
+      regressionRatePct: 0,
+    });
   });
 });

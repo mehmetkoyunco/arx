@@ -1,55 +1,86 @@
-import { ARX_MARKERS } from "@arx-hq/contracts";
+import { ARX_MARKERS, ARX_VERSION } from "@arx-hq/contracts";
 import type { AdapterArtifact, DetectedEnvironment } from "../types.js";
 
 function ghExpr(expression: string): string {
   return ["$", "{{ ", expression, " }}"].join("");
 }
 
-function installStep(pm: DetectedEnvironment["packageManager"]): string[] {
+function packageManagerSteps(
+  pm: DetectedEnvironment["packageManager"],
+): string[] {
   const nodeExpr = ghExpr("matrix.node");
-
-  if (pm === "pnpm") {
-    return [
-      "      - name: Setup pnpm",
-      "        uses: pnpm/action-setup@v4",
-      `      - name: Setup Node.js ${nodeExpr}`,
-      "        uses: actions/setup-node@v4",
-      "        with:",
-      `          node-version: ${nodeExpr}`,
-      "          cache: pnpm",
-      "      - name: Install dependencies",
-      "        run: pnpm install --frozen-lockfile",
-    ];
-  }
-  if (pm === "yarn") {
-    return [
-      `      - name: Setup Node.js ${nodeExpr}`,
-      "        uses: actions/setup-node@v4",
-      "        with:",
-      `          node-version: ${nodeExpr}`,
-      "          cache: yarn",
-      "      - name: Install dependencies",
-      "        run: yarn install --frozen-lockfile",
-    ];
-  }
-  return [
+  const cli = `@arx-hq/cli@${ARX_VERSION}`;
+  const setupNode = [
     `      - name: Setup Node.js ${nodeExpr}`,
     "        uses: actions/setup-node@v4",
     "        with:",
     `          node-version: ${nodeExpr}`,
-    "          cache: npm",
+  ];
+  const npxCheck = `npx --yes ${cli} check --ci`;
+  let setup: string[];
+  let install: string;
+  let check: string;
+
+  switch (pm) {
+    case "pnpm":
+      setup = [
+        ...setupNode,
+        "      - name: Select pnpm fallback version",
+        "        id: pnpm-version",
+        '        shell: node "{0}"',
+        "        run: |",
+        '          const fs = require("node:fs");',
+        '          const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));',
+        "          const manager = pkg.devEngines?.packageManager;",
+        '          const pinned = typeof pkg.packageManager === "string" && pkg.packageManager.startsWith("pnpm@");',
+        '          if (!pinned && !(manager?.name === "pnpm" && manager.version)) {',
+        '            fs.appendFileSync(process.env.GITHUB_OUTPUT, "fallback=10\\n");',
+        "          }",
+        "      - name: Setup pnpm",
+        "        uses: pnpm/action-setup@v6",
+        "        with:",
+        `          version: ${ghExpr("steps.pnpm-version.outputs.fallback")}`,
+        "          cache: true",
+      ];
+      install = "pnpm install --frozen-lockfile";
+      check = `pnpm dlx ${cli} check --ci`;
+      break;
+    case "yarn":
+      setup = [
+        ...setupNode,
+        "      - name: Enable Yarn via Corepack",
+        "        run: corepack enable yarn",
+      ];
+      install = "yarn install --frozen-lockfile";
+      check = npxCheck;
+      break;
+    case "bun":
+      setup = [
+        ...setupNode,
+        "      - name: Setup Bun",
+        "        uses: oven-sh/setup-bun@v2",
+      ];
+      install = "bun install --frozen-lockfile";
+      check = `bunx ${cli} check --ci`;
+      break;
+    default:
+      setup = [...setupNode, "          cache: npm"];
+      install = "npm ci";
+      check = npxCheck;
+  }
+
+  return [
+    ...setup,
     "      - name: Install dependencies",
-    "        run: npm ci",
+    `        run: ${install}`,
+    "      - name: Run Arx Quality Gate",
+    `        run: ${check}`,
   ];
 }
 
 export function renderCiWorkflowArtifact(
   env: DetectedEnvironment,
 ): AdapterArtifact {
-  const arxCmd =
-    env.packageManager === "pnpm"
-      ? "pnpm exec arx check --ci"
-      : "npx arx check --ci";
   const osExpr = ghExpr("matrix.os");
   const nodeExpr = ghExpr("matrix.node");
 
@@ -78,9 +109,7 @@ export function renderCiWorkflowArtifact(
     "    steps:",
     "      - name: Checkout repository",
     "        uses: actions/checkout@v4",
-    ...installStep(env.packageManager),
-    "      - name: Run Arx Quality Gate",
-    `        run: ${arxCmd}`,
+    ...packageManagerSteps(env.packageManager),
     ARX_MARKERS.YAML_END,
     "",
   ].join("\n");

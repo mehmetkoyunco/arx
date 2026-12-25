@@ -42,6 +42,69 @@ function makeFinding(
 }
 
 describe("@arx-hq/core scoring & Hard Gate engine", () => {
+  it("excludes not-applicable pillars, withholds green for unavailable checks, and preserves blockers", () => {
+    const input = {
+      profile: "cli",
+      mode: "production",
+      activePillars: new Set<Pillar>(["CODE"]),
+      durationMs: 0,
+      findings: [],
+    } as const;
+    const passed = { name: "lint", pillar: "CODE", status: "passed" } as const;
+    const skipped = {
+      name: "tests",
+      pillar: "TEST",
+      status: "not_applicable",
+    } as const;
+    const unavailable = {
+      name: "typecheck",
+      pillar: "CODE",
+      status: "unavailable",
+      reason: "Compiler missing",
+    } as const;
+    const complete = evaluateScorecard({
+      ...input,
+      collectorCoverage: [passed, skipped],
+    });
+    expect(complete).toMatchObject({
+      status: "green",
+      overallScore: 100,
+      coverage: { status: "complete", collectors: [passed, skipped] },
+      pillarScores: {
+        CODE: { status: "green" },
+        TEST: { status: "not_applicable", weight: 0 },
+      },
+    });
+    expect(scorecardToExitCode(complete)).toBe(EXIT_CODES.GREEN);
+
+    const incomplete = evaluateScorecard({
+      ...input,
+      collectorCoverage: [passed, skipped, unavailable],
+    });
+    expect(incomplete).toMatchObject({
+      status: "yellow",
+      overallScore: 0,
+      blocked: false,
+      coverage: {
+        status: "incomplete",
+        collectors: [passed, skipped, unavailable],
+      },
+      pillarScores: {
+        CODE: { status: "unavailable" },
+        TEST: { status: "not_applicable" },
+      },
+    });
+    expect(scorecardToExitCode(incomplete)).toBe(EXIT_CODES.YELLOW);
+
+    const blocked = evaluateScorecard({
+      ...input,
+      collectorCoverage: [passed, unavailable],
+      findings: [makeFinding(0, { pillar: "CODE", severity: "blocker" })],
+    });
+    expect(blocked.blocked).toBe(true);
+    expect(scorecardToExitCode(blocked)).toBe(EXIT_CODES.RED);
+  });
+
   it("caps 50 low findings at -10 penalty while 1 blocker vetoes the release", () => {
     const fiftyLows = Array.from({ length: 50 }, (_, idx) =>
       makeFinding(idx, { pillar: "CODE", severity: "low" }),

@@ -1,10 +1,15 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { defineArxConfig, type ExecutionContext } from "@arx-hq/contracts";
+import {
+  CollectorUnavailableError,
+  defineArxConfig,
+  type ExecutionContext,
+} from "@arx-hq/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   buildAuditFindings,
+  createSecAuditCollector,
   parseAuditJsonCounts,
 } from "../src/collectors/sec-audit.js";
 import {
@@ -97,6 +102,51 @@ describe("SEC collectors (SEC-01, SEC-02, SEC-03, SEC-06, SEC-08)", () => {
     }
     const findings = buildAuditFindings(vulnCounts, "pnpm");
     expect(findings.map((f) => f.severity)).toEqual(["critical", "high"]);
+  });
+
+  it.each([
+    [{ timedOut: true }, "timed out"],
+    [{ notFound: true }, "could not be executed"],
+    [{ stdout: "not JSON" }, "did not produce a valid vulnerability report"],
+    [
+      { stdout: '{"metadata":{"vulnerabilities":{}}}' },
+      "did not produce a valid vulnerability report",
+    ],
+  ])(
+    "SEC-03 reports an unavailable audit for %j",
+    async (overrides, reason) => {
+      const dir = await mkdtemp(
+        path.join(os.tmpdir(), "arx-audit-unavailable-"),
+      );
+      tempDirs.push(dir);
+      const collector = createSecAuditCollector(async () => ({
+        exitCode: 1,
+        stdout: "",
+        stderr: "",
+        timedOut: false,
+        notFound: false,
+        ...overrides,
+      }));
+      const result = collector.run(makeExecCtx(dir));
+      await expect(result).rejects.toBeInstanceOf(CollectorUnavailableError);
+      await expect(result).rejects.toThrow(reason);
+    },
+  );
+
+  it("SEC-03 treats a valid nonzero audit reporting vulnerabilities as completed", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "arx-audit-findings-"));
+    tempDirs.push(dir);
+    const collector = createSecAuditCollector(async () => ({
+      exitCode: 1,
+      stdout:
+        '{"metadata":{"vulnerabilities":{"critical":0,"high":1,"moderate":0,"low":0}}}',
+      stderr: "",
+      timedOut: false,
+      notFound: false,
+    }));
+    await expect(collector.run(makeExecCtx(dir))).resolves.toMatchObject([
+      { id: "SEC-03", severity: "high" },
+    ]);
   });
 
   it("SEC-06 and SEC-08 detect eval, dangerouslySetInnerHTML, and wildcard CORS while ignoring safe code", () => {

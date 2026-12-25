@@ -1,5 +1,6 @@
 import {
   type CollectorPlugin,
+  CollectorUnavailableError,
   createFindingFingerprint,
   type MetricFinding,
 } from "@arx-hq/contracts";
@@ -261,6 +262,9 @@ export function createUxBrowserCollector(
         crawlInternalLinks(ctx.config.appUrl, fetchFn),
         probe.probeUrl(ctx.config.appUrl, ctx.config.viewports),
       ]);
+      if (!probeResult.available) {
+        throw new CollectorUnavailableError(probeResult.reason, linkFindings);
+      }
       return [...linkFindings, ...evaluateUxProbe(probeResult)];
     },
   };

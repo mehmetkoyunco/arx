@@ -1,10 +1,11 @@
-import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile } from "node:fs/promises";
 import path from "node:path";
 import {
   ARX_PATHS,
   type ScorecardSnapshot,
   ScorecardSnapshotSchema,
 } from "@arx-hq/contracts";
+import { writeFileAtomically } from "./atomic-write.js";
 
 export async function writeScorecardState(
   rootDir: string,
@@ -19,11 +20,30 @@ export async function writeScorecardState(
   const historyPath = path.resolve(rootDir, ARX_PATHS.HISTORY);
 
   await mkdir(stateDir, { recursive: true });
-  await Promise.all([
-    writeFile(scorecardPath, serialized, "utf8"),
-    writeFile(lastCheckPath, serialized, "utf8"),
-    appendFile(historyPath, `${JSON.stringify(validated)}\n`, "utf8"),
-  ]);
+  await writeFileAtomically(scorecardPath, serialized);
+  await writeFileAtomically(lastCheckPath, serialized);
+  await appendHistorySnapshot(historyPath, validated);
+}
+
+async function appendHistorySnapshot(
+  historyPath: string,
+  snapshot: ScorecardSnapshot,
+): Promise<void> {
+  const file = await open(historyPath, "a+");
+  try {
+    const { size } = await file.stat();
+    const lastByte = Buffer.alloc(1);
+    const needsSeparator =
+      size > 0 &&
+      (await file.read(lastByte, 0, 1, size - 1)).bytesRead === 1 &&
+      lastByte[0] !== 0x0a;
+    await file.appendFile(
+      `${needsSeparator ? "\n" : ""}${JSON.stringify(snapshot)}\n`,
+      "utf8",
+    );
+  } finally {
+    await file.close();
+  }
 }
 
 export async function readLatestScorecard(
@@ -43,20 +63,96 @@ export async function readLatestScorecard(
 
 export async function readScorecardHistory(
   rootDir: string,
+  limit?: number,
 ): Promise<ScorecardSnapshot[]> {
+  if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 0)) {
+    throw new RangeError("History limit must be a nonnegative integer.");
+  }
+  if (limit === 0) {
+    return [];
+  }
   const historyPath = path.resolve(rootDir, ARX_PATHS.HISTORY);
   try {
+    if (limit !== undefined) {
+      return await readHistoryTail(historyPath, limit);
+    }
     const raw = await readFile(historyPath, "utf8");
-    return raw
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0)
-      .map((line) => ScorecardSnapshotSchema.parse(JSON.parse(line)));
+    return raw.split("\n").flatMap((line) => {
+      const snapshot = parseHistoryLine(line);
+      return snapshot ? [snapshot] : [];
+    });
   } catch (error) {
     if (isFileNotFound(error)) {
       return [];
     }
     throw error;
+  }
+}
+
+function parseHistoryLine(line: string): ScorecardSnapshot | undefined {
+  const trimmed = line.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+  let value: unknown;
+  try {
+    value = JSON.parse(trimmed);
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      return undefined;
+    }
+    throw error;
+  }
+  const result = ScorecardSnapshotSchema.safeParse(value);
+  return result.success ? result.data : undefined;
+}
+
+async function readHistoryTail(
+  historyPath: string,
+  limit: number,
+): Promise<ScorecardSnapshot[]> {
+  const file = await open(historyPath, "r");
+  const snapshots: ScorecardSnapshot[] = [];
+  const fragments: Buffer[] = [];
+  try {
+    let position = (await file.stat()).size;
+    while (position > 0) {
+      const length = Math.min(position, 64 * 1024);
+      position -= length;
+      const chunk = Buffer.allocUnsafe(length);
+      const { bytesRead } = await file.read(chunk, 0, length, position);
+      let end = bytesRead;
+      while (end > 0) {
+        const newline = chunk.lastIndexOf(0x0a, end - 1);
+        if (newline === -1) {
+          fragments.push(chunk.subarray(0, end));
+          break;
+        }
+        fragments.push(chunk.subarray(newline + 1, end));
+        const snapshot = parseHistoryLine(
+          Buffer.concat(fragments.reverse()).toString("utf8"),
+        );
+        fragments.length = 0;
+        if (snapshot) {
+          snapshots.push(snapshot);
+          if (snapshots.length === limit) {
+            return snapshots.reverse();
+          }
+        }
+        end = newline;
+      }
+    }
+    if (fragments.length > 0) {
+      const snapshot = parseHistoryLine(
+        Buffer.concat(fragments.reverse()).toString("utf8"),
+      );
+      if (snapshot) {
+        snapshots.push(snapshot);
+      }
+    }
+    return snapshots.reverse();
+  } finally {
+    await file.close();
   }
 }
 

@@ -1,5 +1,7 @@
 import {
+  type CollectorCoverage,
   type CollectorPlugin,
+  CollectorUnavailableError,
   createFindingFingerprint,
   type ExecutionContext,
   type ExitCode,
@@ -75,47 +77,44 @@ export async function runOrchestrator(
   };
 
   const activePillars = new Set<Pillar>();
-  const executedCollectors: string[] = [];
-  const skippedCollectors: string[] = [];
+  const collectorCoverage: CollectorCoverage[] = [];
   const findings: MetricFinding[] = [];
 
   for (const collector of options.collectors) {
-    if (!tierSet.has(collector.tier)) {
-      skippedCollectors.push(collector.name);
-      continue;
-    }
-    if (pillarFilter && !pillarFilter.has(collector.pillar)) {
-      skippedCollectors.push(collector.name);
-      continue;
-    }
-    if (!matchesStack(collector, options.project.stacks)) {
-      skippedCollectors.push(collector.name);
+    const entry = { name: collector.name, pillar: collector.pillar };
+    if (
+      !tierSet.has(collector.tier) ||
+      (pillarFilter && !pillarFilter.has(collector.pillar)) ||
+      !matchesStack(collector, options.project.stacks)
+    ) {
+      collectorCoverage.push({ ...entry, status: "not_applicable" });
       continue;
     }
 
-    let applicable = false;
+    let phase: "detect" | "run" = "detect";
     try {
-      applicable = await collector.detect(options.project);
-    } catch (error) {
-      findings.push(makeCollectorErrorFinding(collector, "detect", error));
+      if (!(await collector.detect(options.project))) {
+        collectorCoverage.push({ ...entry, status: "not_applicable" });
+        continue;
+      }
+      phase = "run";
+      findings.push(...(await collector.run(execCtx)));
       activePillars.add(collector.pillar);
-      executedCollectors.push(collector.name);
-      continue;
-    }
-
-    if (!applicable) {
-      skippedCollectors.push(collector.name);
-      continue;
-    }
-
-    activePillars.add(collector.pillar);
-    executedCollectors.push(collector.name);
-
-    try {
-      const collectorFindings = await collector.run(execCtx);
-      findings.push(...collectorFindings);
+      collectorCoverage.push({ ...entry, status: "passed" });
     } catch (error) {
-      findings.push(makeCollectorErrorFinding(collector, "run", error));
+      const unavailable = error instanceof CollectorUnavailableError;
+      findings.push(
+        ...(unavailable
+          ? error.findings
+          : [makeCollectorErrorFinding(collector, phase, error)]),
+      );
+      collectorCoverage.push({
+        ...entry,
+        status: "unavailable",
+        reason: unavailable
+          ? error.message
+          : `The collector failed during ${phase}; see its finding.`,
+      });
     }
   }
 
@@ -129,6 +128,7 @@ export async function runOrchestrator(
     mode: options.project.config.mode,
     findings,
     activePillars,
+    collectorCoverage,
     durationMs,
     ...(options.nowIso ? { timestamp: options.nowIso } : {}),
     ...(gitCommit ? { gitCommit } : {}),
@@ -151,8 +151,12 @@ export async function runOrchestrator(
   return {
     scorecard,
     exitCode: scorecardToExitCode(scorecard),
-    executedCollectors,
-    skippedCollectors,
+    executedCollectors: collectorCoverage
+      .filter((collector) => collector.status === "passed")
+      .map((collector) => collector.name),
+    skippedCollectors: collectorCoverage
+      .filter((collector) => collector.status === "not_applicable")
+      .map((collector) => collector.name),
     ...(repairEvaluation ? { repairEvaluation } : {}),
   };
 }

@@ -1,6 +1,7 @@
 import {
   ARX_SCHEMA_VERSION,
   ARX_VERSION,
+  type CollectorCoverage,
   EXIT_CODES,
   type ExitCode,
   MATURITY_THRESHOLDS,
@@ -153,6 +154,7 @@ export interface EvaluateScorecardInput {
   readonly mode: MaturityMode;
   readonly findings: readonly MetricFinding[];
   readonly activePillars: ReadonlySet<Pillar>;
+  readonly collectorCoverage?: readonly CollectorCoverage[];
   readonly durationMs: number;
   readonly timestamp?: string;
   readonly gitCommit?: string;
@@ -162,9 +164,15 @@ export interface EvaluateScorecardInput {
 export function evaluateScorecard(
   input: EvaluateScorecardInput,
 ): ScorecardSnapshot {
+  const collectors = input.collectorCoverage ?? [];
+  const unavailablePillars = new Set(
+    collectors
+      .filter((entry) => entry.status === "unavailable")
+      .map((entry) => entry.pillar),
+  );
   const normalizedWeights = normalizeProfileWeights(
     input.profile,
-    input.activePillars,
+    new Set([...input.activePillars, ...unavailablePillars]),
   );
 
   const countsByPillar = Object.fromEntries(
@@ -190,31 +198,23 @@ export function evaluateScorecard(
 
   for (const pillar of PILLARS) {
     const counts = countsByPillar[pillar];
-    if (pillar === "TELEMETRY") {
-      const activeTelemetry = input.activePillars.has("TELEMETRY");
-      pillarScores.TELEMETRY = {
-        score: 100,
-        weight: 0,
-        status: activeTelemetry ? "green" : "skipped",
-        counts,
-      };
-      continue;
-    }
-
-    const isActive = input.activePillars.has(pillar);
-    if (!isActive) {
+    const weight = pillar === "TELEMETRY" ? 0 : normalizedWeights[pillar];
+    const unavailable = unavailablePillars.has(pillar);
+    if (unavailable || !input.activePillars.has(pillar)) {
       pillarScores[pillar] = {
-        score: 100,
-        weight: 0,
-        status: "skipped",
+        score: 0,
+        weight: roundTwoDecimals(weight),
+        status: unavailable ? "unavailable" : "not_applicable",
         counts,
       };
       continue;
     }
 
-    const score = computePillarScore(counts);
-    const weight = normalizedWeights[pillar];
-    const status = computePillarStatus(score, counts, input.mode);
+    const score = pillar === "TELEMETRY" ? 100 : computePillarScore(counts);
+    const status =
+      pillar === "TELEMETRY"
+        ? "green"
+        : computePillarStatus(score, counts, input.mode);
 
     pillarScores[pillar] = {
       score,
@@ -227,16 +227,27 @@ export function evaluateScorecard(
     totalUsedWeight += weight;
   }
 
-  const overallScore =
-    totalUsedWeight > 0 ? roundTwoDecimals(weightedSum) : 100;
+  const incompleteReason =
+    unavailablePillars.size > 0
+      ? "One or more applicable checks could not complete."
+      : totalUsedWeight === 0
+        ? "No scored checks completed for this run."
+        : undefined;
+  const overallScore = Math.min(
+    roundTwoDecimals(weightedSum),
+    incompleteReason ? 99.99 : 100,
+  );
+  const measuredScore =
+    totalUsedWeight > 0 ? roundTwoDecimals(weightedSum / totalUsedWeight) : 100;
   const blocked = totalBlockers > 0;
   const threshold = MATURITY_THRESHOLDS[input.mode];
 
   let status: TrafficLightStatus;
-  if (blocked || overallScore < threshold.yellowMinScore) {
+  if (blocked || measuredScore < threshold.yellowMinScore) {
     status = "red";
   } else if (
-    overallScore < threshold.greenMinScore ||
+    incompleteReason ||
+    measuredScore < threshold.greenMinScore ||
     (!threshold.allowCriticalInGreen && totalCriticals > 0)
   ) {
     status = "yellow";
@@ -256,6 +267,9 @@ export function evaluateScorecard(
     status,
     blocked,
     overallScore,
+    coverage: incompleteReason
+      ? { status: "incomplete", reason: incompleteReason, collectors }
+      : { status: "complete", collectors },
     pillarScores: pillarScores as PillarScores,
     findings: [...input.findings],
     repairQueue,
@@ -267,7 +281,10 @@ export function scorecardToExitCode(snapshot: ScorecardSnapshot): ExitCode {
   if (snapshot.blocked || snapshot.status === "red") {
     return EXIT_CODES.RED;
   }
-  if (snapshot.status === "yellow") {
+  if (
+    snapshot.status === "yellow" ||
+    snapshot.coverage?.status === "incomplete"
+  ) {
     return EXIT_CODES.YELLOW;
   }
   return EXIT_CODES.GREEN;
