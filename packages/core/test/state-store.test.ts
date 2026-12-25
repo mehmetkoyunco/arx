@@ -1,7 +1,7 @@
 import {
+  link,
   mkdir,
   mkdtemp,
-  open,
   readdir,
   readFile,
   rm,
@@ -40,28 +40,26 @@ describe("scorecard state store", () => {
     await rm(rootDir, { recursive: true, force: true });
   });
 
-  it("atomically replaces both snapshots without modifying open readers", async () => {
+  it("atomically replaces both snapshots without changing their original contents", async () => {
     const previous = snapshot("2026-01-01T00:00:00.000Z");
     const current = snapshot("2026-01-02T00:00:00.000Z");
     await writeScorecardState(rootDir, previous);
-    const scorecard = await open(path.join(rootDir, ARX_PATHS.SCORECARD));
-    const lastCheck = await open(path.join(rootDir, ARX_PATHS.LAST_CHECK));
-    try {
-      await writeScorecardState(rootDir, current);
-      expect(JSON.parse(await scorecard.readFile("utf8"))).toEqual(previous);
-      expect(JSON.parse(await lastCheck.readFile("utf8"))).toEqual(previous);
-      expect(await readLatestScorecard(rootDir)).toEqual(current);
-      expect(
-        JSON.parse(
-          await readFile(path.join(rootDir, ARX_PATHS.LAST_CHECK), "utf8"),
-        ),
-      ).toEqual(current);
-      expect(
-        await readdir(path.join(rootDir, ARX_PATHS.STATE_DIR)),
-      ).not.toEqual(expect.arrayContaining([expect.stringMatching(/\.tmp$/)]));
-    } finally {
-      await Promise.all([scorecard.close(), lastCheck.close()]);
-    }
+    const scorecard = path.join(rootDir, "previous-scorecard.json");
+    const lastCheck = path.join(rootDir, "previous-last-check.json");
+    await link(path.join(rootDir, ARX_PATHS.SCORECARD), scorecard);
+    await link(path.join(rootDir, ARX_PATHS.LAST_CHECK), lastCheck);
+    await writeScorecardState(rootDir, current);
+    expect(JSON.parse(await readFile(scorecard, "utf8"))).toEqual(previous);
+    expect(JSON.parse(await readFile(lastCheck, "utf8"))).toEqual(previous);
+    expect(await readLatestScorecard(rootDir)).toEqual(current);
+    expect(
+      JSON.parse(
+        await readFile(path.join(rootDir, ARX_PATHS.LAST_CHECK), "utf8"),
+      ),
+    ).toEqual(current);
+    expect(await readdir(path.join(rootDir, ARX_PATHS.STATE_DIR))).not.toEqual(
+      expect.arrayContaining([expect.stringMatching(/\.tmp$/)]),
+    );
   });
 
   it("removes the temporary file when a snapshot cannot be renamed", async () => {

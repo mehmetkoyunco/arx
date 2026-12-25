@@ -39,7 +39,7 @@ export function renderStudioCockpitHtml(projectName: string): string {
     .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:1.15rem; }
     .score { font-size:2rem; font-weight:800; margin:0.3rem 0; }
     .grid-2 { display:grid; grid-template-columns:1fr 360px; gap:1.25rem; align-items:start; }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns:1fr; } }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns:minmax(0,1fr); } }
     .repair-item { padding:0.8rem; border-radius:8px; background:#0f172a; border:1px solid #1e293b; margin-bottom:0.65rem; }
     .sev { font-size:0.72rem; font-weight:700; padding:0.15rem 0.45rem; border-radius:4px; text-transform:uppercase; margin-right:0.4rem; }
     .sev.blocker, .sev.critical { background:#7f1d1d; color:#fecaca; }
@@ -48,7 +48,7 @@ export function renderStudioCockpitHtml(projectName: string): string {
     label { display:block; font-size:0.85rem; color:var(--muted); margin:0.75rem 0 0.25rem; }
     input, select, textarea { width:100%; padding:0.55rem 0.7rem; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#f8fafc; font-family:inherit; }
     .hidden { display:none; }
-    .preview-shell { margin-top:1rem; border:1px solid #334155; border-radius:12px; overflow:hidden; background:#fff; }
+    .preview-shell { max-width:100%; margin-top:1rem; border:1px solid #334155; border-radius:12px; overflow:hidden; background:#fff; }
     iframe { border:none; width:100%; height:560px; display:block; }
     .tabs { flex-wrap:wrap; }
     .feedback { margin:0 0 0.85rem; font-size:0.9rem; color:#4ade80; }
@@ -109,7 +109,7 @@ export function renderStudioCockpitHtml(projectName: string): string {
     <section id="tab-interview" class="card hidden">
       <h2 style="margin-top:0;">${label("interviewTitle")}</h2>
       <p style="color:var(--muted);">${label("interviewIntro")}</p>
-      <form id="interview-form">
+      <form id="interview-form" novalidate>
         <label for="product-name">${label("productName")}</label>
         <input id="product-name" name="productName" required value="${safeName}" />
         <label for="profile">${label("productType")}</label>

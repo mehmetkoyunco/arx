@@ -140,7 +140,7 @@ export function renderStudioRadarSvg(
         ? "rgba(234,179,8,0.28)"
         : "rgba(34,197,94,0.28)";
 
-  return `<svg viewBox="0 0 340 340" width="320" height="320" role="img" aria-label="${t.radar}" xmlns="http://www.w3.org/2000/svg">${rings.join("")}${axes.join("")}<polygon points="${polygonPts}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/></svg>`;
+  return `<svg viewBox="0 0 340 340" width="320" height="320" style="max-width:100%;height:auto;" role="img" aria-label="${t.radar}" xmlns="http://www.w3.org/2000/svg">${rings.join("")}${axes.join("")}<polygon points="${polygonPts}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/></svg>`;
 }
 
 export function buildStudioViewModel(

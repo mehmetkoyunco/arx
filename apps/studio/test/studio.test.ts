@@ -197,6 +197,37 @@ describe("@arx-hq/studio local cockpit HTTP API, interview wizard, and certifica
     }
   });
 
+  it("returns structured Interview field errors without exposing the Zod message", async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "arx-studio-interview-"));
+    tempDirs.push(dir);
+    const handle = await startStudioServer({ rootDir: dir, port: 0 });
+    try {
+      const response = await fetch(`${handle.url}/api/interview`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          productName: "X",
+          targetAudience: "",
+          profile: "cli",
+          coreFlows: "x".repeat(401),
+          brandColor: "not a color",
+        }),
+      });
+      expect(response.status).toBe(400);
+      expect(await response.json()).toMatchObject({
+        error: "Invalid interview answers",
+        fieldErrors: [
+          { field: "productName", code: "too_small", limit: 2 },
+          { field: "targetAudience", code: "required" },
+          { field: "coreFlows", code: "too_big", limit: 400 },
+          { field: "brandColor", code: "invalid_format" },
+        ],
+      });
+    } finally {
+      await handle.close();
+    }
+  });
+
   it("returns 12 recent runs with collector coverage alongside persisted repair escalation", async () => {
     const dir = await mkdtemp(path.join(os.tmpdir(), "arx-studio-history-"));
     tempDirs.push(dir);

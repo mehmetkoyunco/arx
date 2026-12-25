@@ -16,6 +16,7 @@ import {
   readScorecardHistory,
   runOrchestrator,
 } from "@arx-hq/core";
+import { z } from "zod";
 import { renderStudioCertificatePage } from "./certificate.js";
 import {
   BodyTooLargeError,
@@ -248,11 +249,39 @@ async function handleStudioRequest(
   }
 
   if (method === "POST" && reqPath === "/api/interview") {
+    let body: unknown;
     try {
-      const body: unknown = rawBody ? JSON.parse(rawBody) : {};
+      body = rawBody ? JSON.parse(rawBody) : {};
       const result = await applyInterviewWizard(rootDir, body);
       sendJson(res, 200, result);
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        sendJson(res, 400, {
+          error: "Invalid interview answers",
+          fieldErrors: error.issues.map((issue) => {
+            const field = issue.path[0];
+            const value =
+              typeof field === "string" && body && typeof body === "object"
+                ? (body as Record<string, unknown>)[field]
+                : undefined;
+            return {
+              field,
+              code:
+                value === undefined || value === "" ? "required" : issue.code,
+              ...((issue.code === "too_small" || issue.code === "too_big") &&
+              issue.origin === "string"
+                ? {
+                    limit:
+                      issue.code === "too_small"
+                        ? issue.minimum
+                        : issue.maximum,
+                  }
+                : {}),
+            };
+          }),
+        });
+        return;
+      }
       const message = error instanceof Error ? error.message : String(error);
       sendJson(res, 400, { error: message });
     }

@@ -22,6 +22,11 @@ const CLIENT_SCRIPT = `
     fix: { button: "btn-fix", idle: "fix", active: "fixing", error: "fixError" },
     interview: { button: "btn-save", idle: "save", active: "saving", error: "interviewError" },
   };
+  const interviewFields = new Map([
+    ["productName", "productNameField"], ["profile", "productTypeField"],
+    ["targetAudience", "audienceField"], ["coreFlows", "flowsField"],
+    ["brandColor", "brandColor"], ["mode", "maturity"], ["appUrl", "previewUrl"],
+  ]);
 
   function esc(value) {
     return String(value ?? "").replace(/[&<>"']/g, (c) =>
@@ -53,7 +58,16 @@ const CLIENT_SCRIPT = `
     const explanation = message.explanation ? " " + t[message.explanation] : "";
     const count = message.count === undefined ? "" : " " + number(message.count);
     const status = message.status ? " (HTTP " + message.status + ")" : "";
+    const fields = (message.fieldErrors ?? []).map(({ field, code, limit }) => {
+      const labelKey = interviewFields.get(field);
+      if (!labelKey) return "";
+      const guidance = Number.isInteger(limit) && (code === "too_small" || code === "too_big")
+        ? t[code === "too_small" ? "minCharacters" : "maxCharacters"].replace("{count}", number(limit))
+        : t[code === "required" ? "requiredField" : "invalidField"];
+      return "<li>" + esc(t[labelKey] + ": " + guidance) + "</li>";
+    }).join("");
     box.innerHTML = esc(label + count + status + explanation) +
+      (fields ? "<ul>" + fields + "</ul>" : "") +
       (message.detail ? details(t.details, esc(message.detail)) : "");
   }
 
@@ -175,6 +189,9 @@ const CLIENT_SCRIPT = `
       throw { status: res.ok ? undefined : res.status, explanation: "responseError" };
     }
     if (!res.ok) {
+      const fieldErrors = url === "/api/interview" && Array.isArray(data?.fieldErrors)
+        ? data.fieldErrors.filter((issue) => interviewFields.has(issue?.field)) : [];
+      if (fieldErrors.length) throw { status: res.status, fieldErrors };
       const detail = typeof data?.error === "string" ? data.error.slice(0, 2000) : undefined;
       throw { status: res.status, detail };
     }

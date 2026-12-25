@@ -17,7 +17,22 @@ export function renderStudioCertificatePage(
   const body = scorecard
     ? button + heading + renderScorecard(scorecard, lang)
     : `${heading}<p>${t.noScore}</p>`;
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>${escapeHtml(t.certificate)}</title><style>@page{size:A4;margin:14mm;}body{font-family:'Segoe UI',system-ui,sans-serif;max-width:820px;margin:1.5rem auto;padding:1.75rem;background:#0f172a;color:#f8fafc;border-radius:12px;}table{width:100%;border-collapse:collapse;margin-top:1rem;}th,td{border:1px solid #334155;padding:0.45rem;text-align:left;}.print-btn{background:#3b82f6;color:#fff;border:none;padding:0.5rem 1rem;border-radius:8px;font-weight:600;cursor:pointer;float:right;}@media print{body{background:#fff;color:#0f172a;margin:0;padding:0;}th,td{border-color:#cbd5e1;}.print-btn{display:none;}}</style></head><body>${body}</body></html>`;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>${escapeHtml(t.certificate)}</title><style>
+    @page { size:A4; margin:14mm; }
+    body { font-family:'Segoe UI',system-ui,sans-serif; max-width:820px; margin:1.5rem auto; padding:1.75rem; background:#0f172a; color:#f8fafc; border-radius:12px; }
+    table { width:100%; border-collapse:collapse; margin-top:1rem; }
+    th,td { border:1px solid #334155; padding:0.45rem; text-align:left; }
+    .print-btn { background:#3b82f6; color:#fff; border:none; padding:0.5rem 1rem; border-radius:8px; font-weight:600; cursor:pointer; float:right; }
+    @media (max-width:480px) {
+      body { margin:0; padding:1rem; }
+      .print-btn { float:none; }
+      table { table-layout:fixed; }
+      th,td { padding:0.35rem; font-size:0.875rem; overflow-wrap:anywhere; }
+      th:first-child { width:25%; }
+      th:nth-child(2) { width:40%; }
+    }
+    @media print { body { background:#fff; color:#0f172a; margin:0; padding:0; } th,td { border-color:#cbd5e1; } .print-btn { display:none; } }
+  </style></head><body>${body}</body></html>`;
 }
 
 function renderScorecard(

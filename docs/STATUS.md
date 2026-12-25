@@ -4,7 +4,7 @@
 
 ## Current Phase & Step
 - **Phase:** Live Stable OSS Release (`v0.4.4`) — `@arx-hq/*` on npm (`latest`) & GitHub
-- **Active Step:** MCP version negotiation and hardening verification (`ADR-020`)
+- **Active Step:** MCP compatibility (`ADR-020`), Studio mobile polish, and cross-platform verification
 - **Overall Health:** 🟢 GREEN (`PRI: 100/100`, `0 Blocker`, `0 actionable findings`)
 
 ## Last Verified Quality Gate
@@ -12,7 +12,7 @@
 - `pnpm check:docs`: PASS (`AGENTS.md` 73/200, `docs/STATUS.md` <=50)
 - `pnpm typecheck`: PASS (`0` errors)
 - `pnpm lint`: PASS (`0` errors, `0` warnings)
-- `pnpm test`: PASS (`33` files, `113` tests — incl. MCP version negotiation, Studio localization and feedback, run history, repair escalation, and shared safe fixes)
+- `pnpm test`: PASS (`33` files, `115` tests — incl. MCP version negotiation, localized Interview validation, run history, repair escalation, and shared safe fixes)
 - `pnpm build`: PASS (`10/10` `@arx-hq/*` packages)
 - Dependency remediation baseline: `pnpm release:check` passed (tarballs & `action.yml` pins verified).
 - Dependency remediation baseline (pnpm `12.30.1`, cross-spawn `7.1.2`): `pnpm audit --json` passed with `0` advisories.

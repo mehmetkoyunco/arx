@@ -200,6 +200,45 @@ it("localizes busy and error states, keeps the last good scorecard, and recovers
   expect(cockpit.get("repair-escalation").hidden).toBe(true);
 });
 
+it("shows field-specific Interview guidance in both languages", async () => {
+  const cockpit = openCockpit(async (url) =>
+    url === "/api/interview"
+      ? Response.json(
+          {
+            error: "Too small: expected string to have >=2 characters",
+            fieldErrors: [
+              { field: "productName", code: "too_small", limit: 2 },
+              { field: "targetAudience", code: "required" },
+              { field: "coreFlows", code: "too_big", limit: 400 },
+              { field: "profile", code: "invalid_value" },
+            ],
+          },
+          { status: 400 },
+        )
+      : Response.json(state),
+  );
+  await cockpit.ready;
+  await cockpit.get("interview-form").fire("submit");
+  const result = cockpit.get("interview-result");
+  expect(result.innerHTML).toContain("Ürün adı: En az 2 karakter girin.");
+  expect(result.innerHTML).toContain(
+    "Hedef kullanıcı kitlesi: Bu alan zorunludur.",
+  );
+  expect(result.innerHTML).toContain(
+    "Kullanıcı akışları: En fazla 400 karakter girin.",
+  );
+  expect(result.innerHTML).toContain("Ürün tipi: Geçerli bir değer girin.");
+  expect(result.innerHTML).not.toContain("Too small");
+  cockpit.get("btn-lang").fire("click");
+  expect(result.innerHTML).toContain(
+    "Product name: Enter at least 2 characters.",
+  );
+  expect(result.innerHTML).toContain(
+    "Target audience: This field is required.",
+  );
+  expect(cockpit.get("btn-save").disabled).toBe(false);
+});
+
 it("shows a localized initial-load error instead of a stale loading state", async () => {
   const fetch = vi.fn(async () => new Response("failed", { status: 502 }));
   const cockpit = openCockpit(fetch);
