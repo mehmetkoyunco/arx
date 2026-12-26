@@ -4,7 +4,11 @@ import {
   createFindingFingerprint,
   type MetricFinding,
 } from "@arx-hq/contracts";
-import { resolveToolCommand, runExternalCommand } from "../utils/exec.js";
+import {
+  requireCommandPrerequisites,
+  resolveToolCommand,
+  runExternalCommand,
+} from "../utils/exec.js";
 import { pathExists, toPosixPath } from "../utils/files.js";
 
 const TSC_ERROR_REGEX = /^(.+)\((\d+),(\d+)\):\s+error\s+(TS\d+):\s+(.+)$/;
@@ -80,6 +84,7 @@ export function createCodeTypecheckCollector(): CollectorPlugin {
         { cwd: ctx.rootDir },
       );
 
+      requireCommandPrerequisites(result, tscBin);
       if (result.exitCode === 0) {
         return [];
       }

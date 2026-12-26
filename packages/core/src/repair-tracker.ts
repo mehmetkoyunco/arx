@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import {
   ARX_PATHS,
@@ -8,6 +8,7 @@ import {
   type RepairState,
   RepairStateSchema,
 } from "@arx-hq/contracts";
+import { writeFileAtomically } from "./atomic-write.js";
 
 export interface RepairEvaluation {
   readonly state: RepairState;
@@ -104,7 +105,7 @@ export async function saveRepairState(
 ): Promise<void> {
   const statePath = path.resolve(rootDir, ARX_PATHS.REPAIR_STATE);
   await mkdir(path.dirname(statePath), { recursive: true });
-  await writeFile(statePath, `${JSON.stringify(state, null, 2)}\n`, "utf8");
+  await writeFileAtomically(statePath, `${JSON.stringify(state, null, 2)}\n`);
 }
 
 export async function recordRepairCheck(

@@ -23,7 +23,7 @@ export type CliCommand =
   | "help"
   | "version";
 
-export type ReportFormat = "md" | "json" | "html" | "certificate";
+export type ReportFormat = "md" | "json" | "html" | "certificate" | "sarif";
 
 export interface ParsedCliArgs {
   readonly command: CliCommand;
@@ -235,7 +235,7 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
         const res = readNextValue(argv, i, "--format");
         format = parseEnum(
           res.value.toLowerCase(),
-          ["md", "json", "html", "certificate"] as const,
+          ["md", "json", "html", "certificate", "sarif"] as const,
           "--format",
         );
         i = res.nextIndex;
@@ -306,7 +306,7 @@ export function renderHelpText(): string {
     "  check      Run tiered quality gate (default T2: T1+T2) and emit repair queue",
     "  audit      Run deep audit across all enabled pillars",
     "  fix        Apply safe deterministic auto-fixes (format, .gitignore, .env.example)",
-    "  report     Generate Markdown, JSON, or HTML report from .arx/scorecard.json",
+    "  report     Generate a report from .arx/scorecard.json (md, json, html, certificate, sarif)",
     "  doctor     Diagnose environment, docs budgets, hooks, and manifest health",
     "  update     Hash-protected update of Arx-managed rules (never overwrites docs/)",
     "  mcp        Start local stdio MCP server for AI coding agents",
@@ -319,6 +319,7 @@ export function renderHelpText(): string {
     "  --mode <name>          prototype | production | strict",
     "  --quiet, -q            Minimal output",
     "  --cwd <path>           Target project directory",
+    "  --format <name>        Report format: md | json | html | certificate | sarif",
     "",
     "Exit Codes:",
     "  0 = GREEN  |  1 = YELLOW / warning  |  2 = RED / Blocker  |  3 = Config/CLI error",

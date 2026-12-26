@@ -226,8 +226,39 @@ All significant architectural, tooling, schema, and trade-off decisions are reco
 - **Consequences:**
   - Dramatically cleaner, scannable Repair Queue where real runtime/data-freshness risks surface at the top without losing line-level design token traceability.
 
+## ADR-016: Explicit Collector Coverage
+- **Context:** An empty run or missing tool could yield a green score with no evidence that the requested checks completed.
+- **Decision:** Persist collector coverage as `passed` (executed, with or without findings), `not_applicable` (outside the run scope or not detected), or `unavailable` (applicable but failed to complete, with a reason). Keep prior snapshots readable.
+- **Consequences:** No scored checks or an unavailable check makes coverage incomplete and prevents a green gate. Not-applicable pillars have no weight; unavailable pillars withhold their contribution to the provisional PRI. Observed blockers still veto release, and incomplete scores are not used as regressions in quality trends.
 
+## ADR-017: Pin Arx in Generated CI
+- **Decision:** Generated workflows invoke the scoped CLI pinned to `ARX_VERSION` instead of assuming an installed binary. They use the detected package manager for locked installations. Yarn uses Corepack for setup and scoped `npx` for the gate because Yarn Classic has no `dlx`.
+- **Consequences:** Fresh projects do not have to add Arx as a dependency. They must commit the detected package manager's lockfile. pnpm uses the project's declared version or falls back to major version 10.
 
+## ADR-018: Local Request Boundaries and State Writes
+- **Decision:** Studio accepts only loopback authorities on its listening port, rejects cross-origin mutations, bounds request bodies, and queues mutations inside the server process. The Action removes the ambient comment credentials before loading project code.
+- **Consequences:** Individual state files are atomically replaced, while scorecard history remains append-only. Readers skip invalid rows and can request a bounded recent history without parsing older runs.
 
+## ADR-019: Shared Safe Fix and Studio Feedback
+- **Decision:** CLI and Studio call the same safe-fix entry point in collectors-core, which owns the lint and environment-file helpers. Studio localizes its controls and feedback, keeping original diagnostic text separately expandable.
+- **Consequences:** Studio renders recent coverage and repair escalation without changing gate policy or inventing coverage for legacy snapshots.
 
+## ADR-020: MCP Protocol Version Negotiation
+- **Decision:** The stdio server echoes a supported client version (`2025-11-25`, `2025-06-18`, `2025-03-26`, or `2024-11-05`) at initialization. If the version is absent or unsupported, the server offers its latest version, `2025-11-25`.
+- **Consequences:** Older supported clients retain their requested version, and clients asking for newer revisions can decide whether they support the server's offer.
 
+## ADR-021: Studio Theme and PRI Trends
+- **Decision:** Keep Studio self-contained: serve theme tokens and interaction code inline, remember the cockpit theme in local storage, and generate localized SVG from the latest 12 persisted runs.
+- **Consequences:** Trend points preserve the actual gate status. The current run compares with the most recent earlier run known to have complete coverage; comparisons with a provisional current score are marked as such.
+
+## ADR-022: Local Findings and Commands in Studio
+- **Decision:** Filter the current scorecard in the browser and generate defensive repair prompts on demand. Use a native modal dialog for commands that dispatch to existing controls.
+- **Consequences:** No external AI service receives project data. Prompts use collector summaries and file locations as evidence instead of copying raw source snippets.
+
+## ADR-023: Readiness Certificate and SARIF
+- **Decision:** Keep the Studio certificate printable and self-contained. Hash the scorecard with recursively sorted object keys and preserve array order. Copy a Markdown image link without loading it in Studio.
+- **Consequences:** The digest is an integrity reference, not a signature. SARIF exports local artifact URIs and normalized web paths; CLI PRI comparisons use the last complete historical run and leave machine-readable check output unchanged.
+
+## ADR-024: Field Accuracy for Local Checks
+- **Decision:** Treat missing command prerequisites as unavailable coverage. Keep file-backed fixture findings visible without using them to block the production gate; keep type-only references in file reachability but not in the runtime cycle graph.
+- **Consequences:** External projects can report provisional scores until tools are installed. Python project detection describes the stack, not Python-specific analysis coverage.

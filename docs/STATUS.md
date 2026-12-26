@@ -1,23 +1,25 @@
 # Arx — Live Project Status
 
-> **Hard Budget:** Strictly <= 50 lines. Last updated: `2026-11-30`.
+> **Hard Budget:** Strictly <= 50 lines. Last updated: `2026-12-25`.
 
 ## Current Phase & Step
 - **Phase:** Live Stable OSS Release (`v0.4.4`) — `@arx-hq/*` on npm (`latest`) & GitHub
-- **Active Step:** Repair Queue prioritization (`ADR-015`: `ARCH-03` default low, `CODE-04` log-sink, `DES-01` grouping)
-- **Overall Health:** 🟢 GREEN (`PRI: 100/100`, `0 Blocker`, `0 Findings`)
+- **Active Step:** Real-world collector accuracy (`ADR-024`)
+- **Overall Health:** 🟢 GREEN (`PRI: 100/100`, `0 Blocker`, `0 actionable findings`)
 
 ## Last Verified Quality Gate
-- **Date:** `2026-11-30` (`v0.4.4`)
+- **Date:** `2026-12-25` (real-world collector accuracy on `v0.4.4`)
 - `pnpm check:docs`: PASS (`AGENTS.md` 73/200, `docs/STATUS.md` <=50)
 - `pnpm typecheck`: PASS (`0` errors)
 - `pnpm lint`: PASS (`0` errors, `0` warnings)
-- `pnpm test`: PASS (`30` files, `78` tests — incl. `ADR-014`/`ADR-015` acceptance suites)
-- `pnpm build` & `pnpm release:check`: PASS (`10/10` `@arx-hq/*` packages, tarballs & `action.yml` pins verified)
-- Self-Dogfooding (`arx check`): PASS 🟢 GREEN (`PRI 100/100`, `17` collectors, `exit 0`)
-- Live Studio QA (`arx ui`): PASS (`0` console errors, `0` overflow, full TR/EN + PDF print)
+- `pnpm test`: PASS (`39` files, `152` tests — incl. command prerequisites and field accuracy)
+- `pnpm build`: PASS (`10/10` `@arx-hq/*` packages)
+- Dependency remediation baseline: `pnpm release:check` passed (tarballs & `action.yml` pins verified).
+- Dependency remediation baseline (pnpm `12.30.1`, cross-spawn `7.1.2`): `pnpm audit --json` passed with `0` advisories.
+- Dependency remediation baseline (T2 self-check): PASS 🟢 GREEN (`PRI 100/100`, `17` collectors, no `SEC-03`, `exit 0`).
 
 ## Completed Milestones
+- [x] Real-world collector accuracy: command prerequisites, non-production severity, CommonJS/runtime graph edges, Python and case-insensitive doctor detection (`ADR-024`).
 - [x] Waves 1–4 (`v0.1.0`..`v0.4.3`): 10 `@arx-hq/*` packages, 28 collectors, MCP, Composite GH Action, Certificate, Studio Local
 - [x] OSS Launch Kit: 6/6 Node 24 CI matrix + self-dogfooding, Dependabot, Issue forms, flagship `README.md`
 - [x] Field Precision (`ADR-013`/`ADR-014`): Unified `.gitignore`/worktree filter + P1–P3 evidence-calibrated findings

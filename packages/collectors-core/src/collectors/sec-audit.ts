@@ -1,6 +1,7 @@
 import path from "node:path";
 import {
   type CollectorPlugin,
+  CollectorUnavailableError,
   createFindingFingerprint,
   type MetricFinding,
   type Severity,
@@ -39,15 +40,23 @@ export function parseAuditJsonCounts(
       return null;
     }
 
-    return {
-      critical: Number(vulns.critical ?? 0),
-      high: Number(vulns.high ?? 0),
-      moderate: Number(vulns.moderate ?? 0),
-      low: Number(vulns.low ?? 0),
-    };
+    const { critical, high, moderate, low } = vulns;
+    if (
+      !isAuditCount(critical) ||
+      !isAuditCount(high) ||
+      !isAuditCount(moderate) ||
+      !isAuditCount(low)
+    ) {
+      return null;
+    }
+    return { critical, high, moderate, low };
   } catch {
     return null;
   }
+}
+
+function isAuditCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
 export function buildAuditFindings(
@@ -102,7 +111,9 @@ const LOCKFILES = [
   "bun.lockb",
 ];
 
-export function createSecAuditCollector(): CollectorPlugin {
+export function createSecAuditCollector(
+  runCommand = runExternalCommand,
+): CollectorPlugin {
   return {
     name: "sec-dep-audit",
     pillar: "SEC",
@@ -131,7 +142,12 @@ export function createSecAuditCollector(): CollectorPlugin {
       );
       if (cachedRaw !== null) {
         const counts = parseAuditJsonCounts(cachedRaw);
-        return counts ? buildAuditFindings(counts, ctx.packageManager) : [];
+        if (!counts) {
+          throw new CollectorUnavailableError(
+            "Cached dependency audit report is invalid. Refresh or remove .arx/cache/audit.json.",
+          );
+        }
+        return buildAuditFindings(counts, ctx.packageManager);
       }
 
       const pm =
@@ -139,18 +155,33 @@ export function createSecAuditCollector(): CollectorPlugin {
           ? ctx.packageManager
           : "npm";
 
-      const result = await runExternalCommand(pm, ["audit", "--json"], {
+      const result = await runCommand(pm, ["audit", "--json"], {
         cwd: ctx.rootDir,
         timeoutMs: 8_000,
       });
 
-      if (result.timedOut || result.notFound) {
-        return [];
+      if (result.timedOut) {
+        throw new CollectorUnavailableError(`${pm} audit timed out.`);
+      }
+      if (result.notFound) {
+        throw new CollectorUnavailableError(
+          `${pm} audit could not be executed.`,
+        );
       }
 
       const counts = parseAuditJsonCounts(result.stdout);
       if (!counts) {
-        return [];
+        throw new CollectorUnavailableError(
+          `${pm} audit did not produce a valid vulnerability report.`,
+        );
+      }
+      if (
+        result.exitCode !== 0 &&
+        !Object.values(counts).some((count) => count > 0)
+      ) {
+        throw new CollectorUnavailableError(
+          `${pm} audit exited with code ${result.exitCode} without reporting vulnerabilities.`,
+        );
       }
 
       return buildAuditFindings(counts, pm);

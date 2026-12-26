@@ -4,6 +4,7 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
   type MetricFinding,
+  noteNonProductionFinding,
 } from "@arx-hq/contracts";
 import ts from "typescript";
 import {
@@ -234,7 +235,7 @@ export function scanUnsafeAstPatterns(
   }
 
   visit(sourceFile);
-  return findings;
+  return findings.map(noteNonProductionFinding);
 }
 
 export function createSecUnsafeAstCollector(): CollectorPlugin {

@@ -1,5 +1,10 @@
 import { createHash } from "node:crypto";
-import { PILLARS, type ScorecardSnapshot } from "@arx-hq/contracts";
+import {
+  hasPillarScore,
+  PILLARS,
+  pillarStatusLabel,
+  type ScorecardSnapshot,
+} from "@arx-hq/contracts";
 
 function escapeHtml(raw: string): string {
   return raw
@@ -20,6 +25,7 @@ export function computeCertificateDigest(scorecard: ScorecardSnapshot): string {
     status: scorecard.status,
     blocked: scorecard.blocked,
     overallScore: scorecard.overallScore,
+    ...(scorecard.coverage ? { coverage: scorecard.coverage } : {}),
     pillarScores: scorecard.pillarScores,
   });
   return createHash("sha256").update(canonical, "utf8").digest("hex");
@@ -55,8 +61,9 @@ export function renderHealthRadarSvg(scorecard: ScorecardSnapshot): string {
 
   const dataPts = PILLARS.map((pillar, idx) => {
     const summary = scorecard.pillarScores[pillar];
-    const ratio =
-      summary.status === "skipped" ? 0.15 : Math.max(0.05, summary.score / 100);
+    const ratio = hasPillarScore(summary.status)
+      ? Math.max(0.05, summary.score / 100)
+      : 0.15;
     const angle = (Math.PI * 2 * idx) / total - Math.PI / 2;
     const x = cx + Math.cos(angle) * maxR * ratio;
     const y = cy + Math.sin(angle) * maxR * ratio;
@@ -91,6 +98,10 @@ export function renderCertificateHtml(
 ): string {
   const digest = computeCertificateDigest(scorecard);
   const radarSvg = renderHealthRadarSvg(scorecard);
+  const incomplete =
+    scorecard.coverage?.status === "incomplete"
+      ? scorecard.coverage
+      : undefined;
   const sealColor =
     scorecard.blocked || scorecard.status === "red"
       ? "#dc2626"
@@ -99,16 +110,18 @@ export function renderCertificateHtml(
         : "#15803d";
   const verdict = scorecard.blocked
     ? "RELEASE BLOCKED — HARD GATE FAILED"
-    : scorecard.status === "green"
-      ? "VERIFIED PRODUCTION READY"
-      : scorecard.status === "yellow"
-        ? "CONDITIONAL PASS — DEBT DETECTED"
-        : "NOT READY FOR PRODUCTION";
+    : incomplete
+      ? "NOT VERIFIED — INCOMPLETE COVERAGE"
+      : scorecard.status === "green"
+        ? "VERIFIED PRODUCTION READY"
+        : scorecard.status === "yellow"
+          ? "CONDITIONAL PASS — DEBT DETECTED"
+          : "NOT READY FOR PRODUCTION";
 
   const rows = PILLARS.map((pillar) => {
     const s = scorecard.pillarScores[pillar];
-    const scoreCell = s.status === "skipped" ? "—" : `${s.score}/100`;
-    return `<tr><td><strong>${escapeHtml(pillar)}</strong></td><td>${escapeHtml(s.status.toUpperCase())}</td><td>${scoreCell}</td><td>${Math.round(s.weight * 100)}%</td><td>${s.counts.blocker}</td><td>${s.counts.critical}</td><td>${s.counts.high}</td></tr>`;
+    const scoreCell = hasPillarScore(s.status) ? `${s.score}/100` : "—";
+    return `<tr><td><strong>${escapeHtml(pillar)}</strong></td><td>${pillarStatusLabel(s.status)}</td><td>${scoreCell}</td><td>${Math.round(s.weight * 100)}%</td><td>${s.counts.blocker}</td><td>${s.counts.critical}</td><td>${s.counts.high}</td></tr>`;
   }).join("\n");
 
   return [
@@ -141,6 +154,9 @@ export function renderCertificateHtml(
     "    <div>",
     '      <div style="color:#475569;font-size:0.9rem;">Production Readiness Index (PRI)</div>',
     `      <div class="pri" style="color:${sealColor};">${scorecard.overallScore}<span style="font-size:1.25rem;color:#64748b;">/100</span></div>`,
+    ...(incomplete
+      ? [`      <p>Incomplete coverage: ${escapeHtml(incomplete.reason)}</p>`]
+      : []),
     `      <p><strong>Profile:</strong> <code>${escapeHtml(scorecard.profile)}</code> &nbsp;|&nbsp; <strong>Mode:</strong> <code>${escapeHtml(scorecard.mode)}</code></p>`,
     `      <p><strong>Issued:</strong> <code>${escapeHtml(scorecard.timestamp)}</code>${scorecard.gitCommit ? ` &nbsp;|&nbsp; <strong>Commit:</strong> <code>${escapeHtml(scorecard.gitCommit.slice(0, 12))}</code>` : ""}</p>`,
     `      <p><strong>Blockers:</strong> ${scorecard.findings.filter((f) => f.severity === "blocker").length} &nbsp;|&nbsp; <strong>Actionable Findings:</strong> ${scorecard.repairQueue.length}</p>`,

@@ -3,7 +3,9 @@ import path from "node:path";
 import {
   type CollectorPlugin,
   createFindingFingerprint,
+  isNonProductionPath,
   type MetricFinding,
+  noteNonProductionFinding,
 } from "@arx-hq/contracts";
 import { isSuppressedAtLine, SQL_EXT, walkFiles } from "../utils/walk.js";
 
@@ -25,6 +27,22 @@ export interface SqlMigrationFile {
 }
 
 export function scanSqlMigrationsForRls(
+  migrations: readonly SqlMigrationFile[],
+): MetricFinding[] {
+  const production: SqlMigrationFile[] = [];
+  const nonProduction: SqlMigrationFile[] = [];
+  for (const migration of migrations) {
+    (isNonProductionPath(migration.file) ? nonProduction : production).push(
+      migration,
+    );
+  }
+  return [
+    ...scanMigrationGroupForRls(production),
+    ...scanMigrationGroupForRls(nonProduction).map(noteNonProductionFinding),
+  ];
+}
+
+function scanMigrationGroupForRls(
   migrations: readonly SqlMigrationFile[],
 ): MetricFinding[] {
   const createdTables = new Map<

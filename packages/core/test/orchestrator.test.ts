@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import {
   type CollectorPlugin,
+  CollectorUnavailableError,
   createFindingFingerprint,
   defineArxConfig,
   EXIT_CODES,
@@ -122,5 +123,74 @@ describe("@arx-hq/core orchestrator, state persistence & config loader", () => {
     expect(loaded.mode).toBe("strict");
     expect(loaded.budgets.statusMaxLines).toBe(45);
     expect(loaded.budgets.agentsMaxLines).toBe(200);
+  });
+
+  it("keeps failed collectors out of executed and skipped lists", async () => {
+    const completedCheck: CollectorPlugin = {
+      name: "completed",
+      pillar: "CODE",
+      tier: "T1",
+      supportedStacks: ["*"],
+      detect: async () => true,
+      run: async () => [],
+    };
+    const result = await runOrchestrator({
+      project: {
+        rootDir: process.cwd(),
+        config: defineArxConfig({ profile: "cli" }),
+        stacks: [],
+        packageManager: "unknown",
+        hasGit: false,
+      },
+      tier: "T1",
+      persistState: false,
+      collectors: [
+        completedCheck,
+        {
+          ...completedCheck,
+          name: "not-applicable",
+          detect: async () => false,
+        },
+        {
+          ...completedCheck,
+          name: "unavailable",
+          pillar: "SEC",
+          async run() {
+            throw new CollectorUnavailableError("Audit tool missing");
+          },
+        },
+        {
+          ...completedCheck,
+          name: "failed-detect",
+          pillar: "OPS",
+          async detect() {
+            throw new Error("Probe failed");
+          },
+        },
+      ],
+    });
+    expect(result.executedCollectors).toEqual(["completed"]);
+    expect(result.skippedCollectors).toEqual(["not-applicable"]);
+    expect(result.exitCode).toBe(EXIT_CODES.YELLOW);
+    expect(result.scorecard.coverage).toMatchObject({
+      status: "incomplete",
+      collectors: [
+        { name: "completed", status: "passed" },
+        { name: "not-applicable", status: "not_applicable" },
+        {
+          name: "unavailable",
+          status: "unavailable",
+          reason: "Audit tool missing",
+        },
+        {
+          name: "failed-detect",
+          status: "unavailable",
+          reason: expect.stringContaining("detect"),
+        },
+      ],
+    });
+    expect(result.scorecard.findings).toMatchObject([
+      { id: "OPS-01", collector: "failed-detect" },
+    ]);
   });
 });

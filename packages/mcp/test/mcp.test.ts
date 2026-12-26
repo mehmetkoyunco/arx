@@ -24,7 +24,7 @@ describe("@arx-hq/mcp local stdio MCP server", () => {
       { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
       { rootDir: process.cwd() },
     );
-    expect(initResp?.result?.protocolVersion).toBe("2024-11-05");
+    expect(initResp?.result?.protocolVersion).toBe("2025-11-25");
 
     const notif = await handleJsonRpcMessage(
       { jsonrpc: "2.0", method: "notifications/initialized" },
@@ -49,6 +49,30 @@ describe("@arx-hq/mcp local stdio MCP server", () => {
       { rootDir: process.cwd() },
     );
     expect(missing?.error?.code).toBe(-32601);
+  });
+
+  it.each([
+    ["2025-11-25", "2025-11-25"],
+    ["2025-06-18", "2025-06-18"],
+    ["2025-03-26", "2025-03-26"],
+    ["2024-11-05", "2024-11-05"],
+    ["2099-01-01", "2025-11-25"],
+  ])("negotiates protocol version %s as %s", async (requested, expected) => {
+    const response = await handleJsonRpcMessage(
+      {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: { protocolVersion: requested },
+      },
+      { rootDir: process.cwd() },
+    );
+    expect(response).toMatchObject({
+      jsonrpc: "2.0",
+      id: 1,
+      result: { protocolVersion: expected },
+    });
+    expect(response?.error).toBeUndefined();
   });
 
   it("executes all 4 arx_* tools end-to-end over stdio streams", async () => {

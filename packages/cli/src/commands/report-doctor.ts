@@ -1,9 +1,10 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { detectEnvironment } from "@arx-hq/adapters";
 import { EXIT_CODES, type ExitCode } from "@arx-hq/contracts";
 import {
   computeSha256,
+  formatSarifReport,
   loadArxConfig,
   loadManifest,
   readLatestScorecard,
@@ -34,6 +35,8 @@ export async function runReportCommand(
     output = renderHtmlReport(scorecard);
   } else if (format === "certificate") {
     output = renderCertificateHtml(scorecard);
+  } else if (format === "sarif") {
+    output = formatSarifReport(scorecard);
   } else {
     output = renderMarkdownReport(scorecard);
   }
@@ -79,6 +82,20 @@ function countLines(content: string): number {
   return trimmed.length === 0 ? 0 : trimmed.split(/\r?\n/).length;
 }
 
+async function readAgentsFile(rootDir: string): Promise<string | null> {
+  const entries = await readdir(rootDir, { withFileTypes: true });
+  const names = entries
+    .filter(
+      (entry) =>
+        (entry.isFile() || entry.isSymbolicLink()) &&
+        entry.name.toLowerCase() === "agents.md",
+    )
+    .map((entry) => entry.name)
+    .sort();
+  const name = names.includes("AGENTS.md") ? "AGENTS.md" : names[0];
+  return name ? readTextIfExists(path.resolve(rootDir, name)) : null;
+}
+
 export async function runDoctorCommand(
   args: ParsedCliArgs,
   rootDir: string,
@@ -118,9 +135,7 @@ export async function runDoctorCommand(
     });
   }
 
-  const agentsContent = await readTextIfExists(
-    path.resolve(rootDir, "AGENTS.md"),
-  );
+  const agentsContent = await readAgentsFile(rootDir);
   if (agentsContent === null) {
     checks.push({
       name: "agents-md",

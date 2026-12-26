@@ -1,11 +1,80 @@
+import { defineArxConfig, type ExecutionContext } from "@arx-hq/contracts";
 import { describe, expect, it } from "vitest";
-import type { BrowserProbeResult } from "../src/browser-probe.js";
-import { evaluateDesignProbe } from "../src/collectors/design-browser.js";
+import {
+  type BrowserProbeResult,
+  createPlaywrightBrowserProbe,
+} from "../src/browser-probe.js";
+import {
+  createDesignBrowserCollector,
+  evaluateDesignProbe,
+} from "../src/collectors/design-browser.js";
 import { scanDesignTokens } from "../src/collectors/design-tokens.js";
-import { evaluateUxProbe } from "../src/collectors/ux-browser.js";
+import { createPerfCwvCollector } from "../src/collectors/perf-cwv.js";
+import {
+  createUxBrowserCollector,
+  evaluateUxProbe,
+} from "../src/collectors/ux-browser.js";
 import { scanUxStaticAst } from "../src/collectors/ux-states.js";
 
 describe("@arx-hq/collectors-browser DESIGN & UX_A11Y collectors", () => {
+  it("reports missing Playwright as unavailable through each live browser collector", async () => {
+    const url = "http://localhost:3000";
+    const ctx: ExecutionContext = {
+      rootDir: process.cwd(),
+      config: defineArxConfig({ appUrl: url }),
+      stacks: ["web"],
+      packageManager: "npm",
+      hasGit: false,
+      tier: "T3",
+      tiersToRun: ["T1", "T2", "T3"],
+      ci: false,
+    };
+    const probe = createPlaywrightBrowserProbe(async () => null);
+    await expect(
+      probe.probeUrl(url, ctx.config.viewports),
+    ).resolves.toMatchObject({
+      available: false,
+      reason: expect.stringContaining("Playwright is unavailable"),
+      viewports: [],
+    });
+
+    const collectors = [
+      createDesignBrowserCollector(probe),
+      createPerfCwvCollector(probe),
+      createUxBrowserCollector(
+        probe,
+        async () => new Response("<html></html>", { status: 500 }),
+      ),
+    ];
+    for (const collector of collectors) {
+      await expect(collector.run(ctx)).rejects.toMatchObject({
+        name: "CollectorUnavailableError",
+        message: expect.stringContaining("Playwright is unavailable"),
+        findings:
+          collector.name === "ux-browser"
+            ? [expect.objectContaining({ id: "UX-04" })]
+            : [],
+      });
+    }
+  });
+
+  it("reports Chromium launch failure as unavailable and includes remediation", async () => {
+    const probe = createPlaywrightBrowserProbe(async () => ({
+      chromium: {
+        async launch() {
+          throw new Error("Chromium binary not installed");
+        },
+      },
+    }));
+    await expect(
+      probe.probeUrl("http://localhost:3000", []),
+    ).resolves.toMatchObject({
+      available: false,
+      reason: expect.stringContaining("could not launch Chromium"),
+      viewports: [],
+    });
+  });
+
   it("DES-01 detects hardcoded hex/Tailwind colors outside token files while allowing CSS custom properties", () => {
     const tokenFile = ":root { --brand: #3b82f6; }\n";
     expect(

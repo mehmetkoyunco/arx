@@ -3,6 +3,7 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
   type MetricFinding,
+  noteNonProductionFinding,
 } from "@arx-hq/contracts";
 import { runExternalCommand } from "../utils/exec.js";
 import { pathExists, readTextIfExists } from "../utils/files.js";
@@ -118,7 +119,7 @@ export function createSecEnvGitCollector(): CollectorPlugin {
         }
       }
 
-      return findings;
+      return findings.map(noteNonProductionFinding);
     },
   };
 }

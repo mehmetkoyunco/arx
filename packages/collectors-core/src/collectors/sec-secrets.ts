@@ -4,6 +4,7 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
   type MetricFinding,
+  noteNonProductionFinding,
 } from "@arx-hq/contracts";
 import { isSuppressedAtLine, walkFiles } from "../utils/files.js";
 
@@ -260,7 +261,7 @@ export function scanContentForSecrets(
     }
   }
 
-  return findings;
+  return findings.map(noteNonProductionFinding);
 }
 
 export function createSecSecretsCollector(): CollectorPlugin {

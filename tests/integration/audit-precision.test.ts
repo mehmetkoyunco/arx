@@ -66,7 +66,7 @@ describe("v0.4.2 evidence-calibrated precision acceptance tests (Bağlam 1.0.6 f
 
     expect(controlFindings).toHaveLength(1);
     expect(controlFindings[0]?.id).toBe("SEC-01");
-    expect(controlFindings[0]?.severity).toBe("blocker");
+    expect(controlFindings[0]?.severity).toBe("low");
     expect(controlFindings[0]?.plainSummary).toContain("non-placeholder");
     expect(controlFindings[0]?.evidence.snippet).not.toContain(
       "9xK4mP2vQ7nR8wL5zB3tY6cD",

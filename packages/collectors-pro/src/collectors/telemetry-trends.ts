@@ -19,21 +19,23 @@ export interface TelemetrySummary {
 export function analyzeScorecardTrend(
   history: readonly ScorecardSnapshot[],
 ): TelemetrySummary | null {
-  if (history.length === 0) {
+  const comparable = history.filter(
+    (run) => run.coverage?.status !== "incomplete",
+  );
+  if (comparable.length === 0) {
     return null;
   }
-  const latest = history[history.length - 1];
-  const previous =
-    history.length >= 2 ? history[history.length - 2] : undefined;
+  const latest = comparable.at(-1);
+  const previous = comparable.at(-2);
   if (!latest) {
     return null;
   }
 
   let transitions = 0;
   let regressions = 0;
-  for (let i = 1; i < history.length; i += 1) {
-    const prev = history[i - 1];
-    const curr = history[i];
+  for (let i = 1; i < comparable.length; i += 1) {
+    const prev = comparable[i - 1];
+    const curr = comparable[i];
     if (!prev || !curr) {
       continue;
     }
@@ -47,7 +49,7 @@ export function analyzeScorecardTrend(
   }
 
   return {
-    runs: history.length,
+    runs: comparable.length,
     latestPri: latest.overallScore,
     priDelta:
       previous !== undefined

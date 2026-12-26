@@ -4,6 +4,7 @@ import {
   type CollectorPlugin,
   createFindingFingerprint,
   type MetricFinding,
+  noteNonProductionFinding,
 } from "@arx-hq/contracts";
 import ts from "typescript";
 import { isSuppressedAtLine, TS_JS_EXT, walkFiles } from "../utils/walk.js";
@@ -103,7 +104,7 @@ export function scanPiiLogLeaks(
   }
 
   visit(sourceFile);
-  return findings;
+  return findings.map(noteNonProductionFinding);
 }
 
 export function createSecPiiLogCollector(): CollectorPlugin {

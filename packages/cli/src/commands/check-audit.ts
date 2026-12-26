@@ -3,7 +3,11 @@ import { createBrowserCollectors } from "@arx-hq/collectors-browser";
 import { createCoreCollectors } from "@arx-hq/collectors-core";
 import { createProCollectors } from "@arx-hq/collectors-pro";
 import type { ExitCode } from "@arx-hq/contracts";
-import { loadArxConfig, runOrchestrator } from "@arx-hq/core";
+import {
+  loadArxConfig,
+  readLatestCompleteScorecard,
+  runOrchestrator,
+} from "@arx-hq/core";
 import type { ParsedCliArgs } from "../args.js";
 import { formatCheckTerminalOutput } from "../formatters.js";
 import type { CliIo } from "../types.js";
@@ -23,6 +27,9 @@ export async function runCheckOrAuditCommand(
   const tier =
     args.tier ?? (args.command === "audit" || args.full ? "T3" : "T2");
 
+  const previous = args.json
+    ? undefined
+    : await readLatestCompleteScorecard(rootDir);
   const result = await runOrchestrator({
     project: {
       rootDir,
@@ -68,6 +75,7 @@ export async function runCheckOrAuditCommand(
       ...(result.repairEvaluation
         ? { repairEvaluation: result.repairEvaluation }
         : {}),
+      ...(previous ? { previousPri: previous.overallScore } : {}),
       quiet: args.quiet,
     }),
   );

@@ -3,6 +3,7 @@ import {
   ARX_SCHEMA_VERSION,
   MATURITY_MODES,
   PILLAR_STATUSES,
+  PILLARS,
   PROFILES,
   TRAFFIC_LIGHT_STATUSES,
 } from "../constants.js";
@@ -48,6 +49,33 @@ export const PillarScoresSchema = z.object({
 
 export type PillarScores = z.infer<typeof PillarScoresSchema>;
 
+const CollectorCoverageBaseSchema = z.object({
+  name: z.string().min(1),
+  pillar: z.enum(PILLARS),
+});
+
+export const CollectorCoverageSchema = z.discriminatedUnion("status", [
+  CollectorCoverageBaseSchema.extend({ status: z.literal("passed") }),
+  CollectorCoverageBaseSchema.extend({ status: z.literal("not_applicable") }),
+  CollectorCoverageBaseSchema.extend({
+    status: z.literal("unavailable"),
+    reason: z.string().min(1),
+  }),
+]);
+export type CollectorCoverage = z.infer<typeof CollectorCoverageSchema>;
+
+export const ScorecardCoverageSchema = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("complete"),
+    collectors: z.array(CollectorCoverageSchema),
+  }),
+  z.object({
+    status: z.literal("incomplete"),
+    reason: z.string().min(1),
+    collectors: z.array(CollectorCoverageSchema),
+  }),
+]);
+
 export const ScorecardSnapshotSchema = z.object({
   schemaVersion: z.literal(ARX_SCHEMA_VERSION),
   arxVersion: z.string().min(1),
@@ -58,6 +86,7 @@ export const ScorecardSnapshotSchema = z.object({
   status: TrafficLightStatusSchema,
   blocked: z.boolean(),
   overallScore: z.number().min(0).max(100),
+  coverage: ScorecardCoverageSchema.optional(),
   pillarScores: PillarScoresSchema,
   findings: z.array(MetricFindingSchema),
   repairQueue: z.array(MetricFindingSchema),

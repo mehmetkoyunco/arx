@@ -1,16 +1,28 @@
 import {
+  type CollectorCoverage,
+  hasPillarScore,
   PILLARS,
   type Pillar,
+  type PillarStatus,
   type ScorecardSnapshot,
   type TrafficLightStatus,
 } from "@arx-hq/contracts";
+import { STUDIO_TEXT, type StudioLanguage } from "./i18n.js";
+import {
+  calculateRunDelta,
+  renderPriTrend,
+  STUDIO_HISTORY_LIMIT,
+  type StudioHistoryPoint,
+} from "./ui-trends.js";
+
+export { STUDIO_HISTORY_LIMIT } from "./ui-trends.js";
 
 export interface ExecutiveGauge {
   readonly id: "progress" | "health" | "security" | "designSpeed";
   readonly labelTr: string;
   readonly labelEn: string;
-  readonly score: number;
-  readonly status: TrafficLightStatus;
+  readonly score: number | null;
+  readonly status: PillarStatus;
   readonly summaryTr: string;
   readonly summaryEn: string;
 }
@@ -21,7 +33,7 @@ export interface StudioRepairCard {
   readonly severity: string;
   readonly plainSummary: string;
   readonly repairHint: string;
-  readonly location: string;
+  readonly location: string | null;
   readonly autoFixable: boolean;
 }
 
@@ -30,35 +42,41 @@ export interface StudioViewModel {
   readonly blocked: boolean;
   readonly canPublish: boolean;
   readonly overallScore: number;
+  readonly incomplete: boolean;
+  readonly unavailableChecks: readonly Extract<
+    CollectorCoverage,
+    { status: "unavailable" }
+  >[];
+  readonly notApplicablePillars: readonly Pillar[];
   readonly verdictTr: string;
   readonly verdictEn: string;
   readonly gauges: readonly ExecutiveGauge[];
   readonly radarSvg: string;
+  readonly radarSvgTr: string;
   readonly repairCards: readonly StudioRepairCard[];
-  readonly historyPoints: readonly {
-    readonly timestamp: string;
-    readonly score: number;
-    readonly status: TrafficLightStatus;
-  }[];
+  readonly historyPoints: readonly StudioHistoryPoint[];
+  readonly trendSvg: string;
+  readonly trendSvgTr: string;
+  readonly runDelta: ReturnType<typeof calculateRunDelta>;
 }
 
-function avgActiveScores(
+function summarizeGauge(
   scorecard: ScorecardSnapshot,
   pillars: readonly Pillar[],
-): { score: number; hasBlocker: boolean } {
-  const active = pillars
-    .map((p) => scorecard.pillarScores[p])
-    .filter((s) => s.status !== "skipped");
+): Pick<ExecutiveGauge, "score" | "status"> {
+  const summaries = pillars.map((pillar) => scorecard.pillarScores[pillar]);
+  if (summaries.some((summary) => summary.status === "unavailable")) {
+    return { score: null, status: "unavailable" };
+  }
+  const active = summaries.filter((summary) => hasPillarScore(summary.status));
 
   if (active.length === 0) {
-    return { score: 100, hasBlocker: false };
+    return { score: null, status: "not_applicable" };
   }
   const sum = active.reduce((acc, s) => acc + s.score, 0);
   const hasBlocker = active.some((s) => s.counts.blocker > 0);
-  return {
-    score: Math.round(sum / active.length),
-    hasBlocker,
-  };
+  const score = Math.round(sum / active.length);
+  return { score, status: gaugeStatus(score, hasBlocker) };
 }
 
 function gaugeStatus(score: number, hasBlocker: boolean): TrafficLightStatus {
@@ -71,7 +89,11 @@ function gaugeStatus(score: number, hasBlocker: boolean): TrafficLightStatus {
   return "green";
 }
 
-export function renderStudioRadarSvg(scorecard: ScorecardSnapshot): string {
+export function renderStudioRadarSvg(
+  scorecard: ScorecardSnapshot,
+  lang: StudioLanguage = "en",
+): string {
+  const t = STUDIO_TEXT[lang];
   const cx = 170;
   const cy = 170;
   const maxR = 112;
@@ -82,7 +104,7 @@ export function renderStudioRadarSvg(scorecard: ScorecardSnapshot): string {
       const a = (Math.PI * 2 * idx) / count - Math.PI / 2;
       return `${(cx + Math.cos(a) * maxR * ratio).toFixed(1)},${(cy + Math.sin(a) * maxR * ratio).toFixed(1)}`;
     }).join(" ");
-    return `<polygon points="${pts}" fill="none" stroke="#334155" stroke-width="1" opacity="0.45"/>`;
+    return `<polygon points="${pts}" fill="none" stroke="var(--border, #334155)" stroke-width="1" opacity="0.7"/>`;
   });
 
   const axes = PILLARS.map((pillar, idx) => {
@@ -91,12 +113,19 @@ export function renderStudioRadarSvg(scorecard: ScorecardSnapshot): string {
     const y2 = (cy + Math.sin(a) * maxR).toFixed(1);
     const lx = (cx + Math.cos(a) * (maxR + 24)).toFixed(1);
     const ly = (cy + Math.sin(a) * (maxR + 18)).toFixed(1);
-    return `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#475569" stroke-width="1" opacity="0.4"/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="9" font-weight="600" fill="#cbd5e1">${pillar}</text>`;
+    const pillarStatus = scorecard.pillarScores[pillar].status;
+    const status =
+      pillarStatus === "skipped" || pillarStatus === "not_applicable"
+        ? t.notApplicable
+        : t[pillarStatus];
+    return `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="var(--border, #475569)" stroke-width="1" opacity="0.65"/><text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="9" font-weight="600" fill="var(--muted, #cbd5e1)"><title>${pillar}: ${status}</title>${pillar}</text>`;
   });
 
   const polygonPts = PILLARS.map((pillar, idx) => {
     const s = scorecard.pillarScores[pillar];
-    const ratio = s.status === "skipped" ? 0.14 : Math.max(0.06, s.score / 100);
+    const ratio = hasPillarScore(s.status)
+      ? Math.max(0.06, s.score / 100)
+      : 0.14;
     const a = (Math.PI * 2 * idx) / count - Math.PI / 2;
     return `${(cx + Math.cos(a) * maxR * ratio).toFixed(1)},${(cy + Math.sin(a) * maxR * ratio).toFixed(1)}`;
   }).join(" ");
@@ -114,91 +143,102 @@ export function renderStudioRadarSvg(scorecard: ScorecardSnapshot): string {
         ? "rgba(234,179,8,0.28)"
         : "rgba(34,197,94,0.28)";
 
-  return `<svg viewBox="0 0 340 340" width="320" height="320" role="img" aria-label="10-Axis Health Radar" xmlns="http://www.w3.org/2000/svg">${rings.join("")}${axes.join("")}<polygon points="${polygonPts}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/></svg>`;
+  return `<svg viewBox="0 0 340 340" width="320" height="320" role="img" aria-label="${t.radar}" xmlns="http://www.w3.org/2000/svg">${rings.join("")}${axes.join("")}<polygon points="${polygonPts}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/></svg>`;
 }
 
 export function buildStudioViewModel(
   scorecard: ScorecardSnapshot,
   history: readonly ScorecardSnapshot[] = [],
 ): StudioViewModel {
-  const healthMetrics = avgActiveScores(scorecard, [
+  const healthMetrics = summarizeGauge(scorecard, [
     "CODE",
     "ARCH",
     "TEST",
     "OPS",
   ]);
-  const secMetrics = avgActiveScores(scorecard, ["SEC"]);
-  const designMetrics = avgActiveScores(scorecard, [
+  const secMetrics = summarizeGauge(scorecard, ["SEC"]);
+  const designMetrics = summarizeGauge(scorecard, [
     "DESIGN",
     "UX_A11Y",
     "PERF",
     "SEO",
   ]);
-  const progressScore = Math.round(scorecard.overallScore);
-  const canPublish = !scorecard.blocked && scorecard.status === "green";
+  const coverage = scorecard.coverage;
+  const incomplete = coverage?.status === "incomplete";
+  const canPublish =
+    !scorecard.blocked && scorecard.status === "green" && !incomplete;
 
   const gauges: ExecutiveGauge[] = [
     {
       id: "progress",
       labelTr: "İlerleme (PRI)",
       labelEn: "Readiness (PRI)",
-      score: progressScore,
+      score: incomplete
+        ? scorecard.overallScore
+        : Math.round(scorecard.overallScore),
       status: scorecard.status,
-      summaryTr: canPublish
-        ? "Üretim standartlarına ulaşıldı."
-        : "Yayın öncesi çözülmesi gereken bulgular var.",
-      summaryEn: canPublish
-        ? "Production standards met."
-        : "Findings remain before release.",
+      summaryTr: incomplete
+        ? "Kontrol kapsamı eksik; puan geçicidir."
+        : canPublish
+          ? "Üretim standartlarına ulaşıldı."
+          : "Yayın öncesi çözülmesi gereken bulgular var.",
+      summaryEn: incomplete
+        ? "Coverage is incomplete; this score is provisional."
+        : canPublish
+          ? "Production standards met."
+          : "Findings remain before release.",
     },
     {
       id: "health",
       labelTr: "Sistem Sağlığı",
       labelEn: "System Health",
-      score: healthMetrics.score,
-      status: gaugeStatus(healthMetrics.score, healthMetrics.hasBlocker),
-      summaryTr: "Kod kalitesi, mimari, testler ve build sağlığı.",
+      ...healthMetrics,
+      summaryTr: "Kod kalitesi, mimari, testler ve derleme sağlığı.",
       summaryEn: "Code quality, architecture, tests, and build health.",
     },
     {
       id: "security",
       labelTr: "Güvenlik",
       labelEn: "Security",
-      score: secMetrics.score,
-      status: gaugeStatus(secMetrics.score, secMetrics.hasBlocker),
-      summaryTr: secMetrics.hasBlocker
-        ? "Kritik güvenlik engeli (Blocker) tespit edildi!"
-        : "Anahtar, yetki ve güvenlik kapıları temiz.",
-      summaryEn: secMetrics.hasBlocker
-        ? "Critical security Blocker detected!"
-        : "Secrets, auth, and security checks are clean.",
+      ...secMetrics,
+      summaryTr:
+        scorecard.pillarScores.SEC.counts.blocker > 0
+          ? "Kritik güvenlik engeli tespit edildi!"
+          : "Anahtar, yetki ve güvenlik kontrolleri.",
+      summaryEn:
+        scorecard.pillarScores.SEC.counts.blocker > 0
+          ? "Critical security Blocker detected!"
+          : "Secrets, auth, and security checks.",
     },
     {
       id: "designSpeed",
       labelTr: "Tasarım & Hız",
       labelEn: "Design & Speed",
-      score: designMetrics.score,
-      status: gaugeStatus(designMetrics.score, designMetrics.hasBlocker),
+      ...designMetrics,
       summaryTr: "Tasarım tokenları, erişilebilirlik, hız ve SEO.",
       summaryEn: "Design tokens, accessibility, performance, and SEO.",
     },
   ];
 
   const verdictTr = scorecard.blocked
-    ? "KIRMIZI — Yayın Güvenlik/Build Engeliyle Kilitli"
-    : scorecard.status === "green"
-      ? "YEŞİL — Sistem Sağlıklı ve Yayına Hazır"
-      : scorecard.status === "yellow"
-        ? "SARI — Çalışıyor, Yayın Öncesi Kalite Borçları Var"
-        : "KIRMIZI — Kritik Riskler Mevcut";
+    ? "KIRMIZI — Güvenlik veya derleme engeli yayını kilitledi"
+    : incomplete
+      ? "DOĞRULANMADI — Kontrol kapsamı eksik"
+      : scorecard.status === "green"
+        ? "YEŞİL — Sistem Sağlıklı ve Yayına Hazır"
+        : scorecard.status === "yellow"
+          ? "SARI — Çalışıyor, Yayın Öncesi Kalite Borçları Var"
+          : "KIRMIZI — Kritik Riskler Mevcut";
 
   const verdictEn = scorecard.blocked
     ? "RED — Release Locked by Blocker Hard Gate"
-    : scorecard.status === "green"
-      ? "GREEN — Healthy and Ready to Ship"
-      : scorecard.status === "yellow"
-        ? "YELLOW — Working, Non-Blocking Quality Debt Detected"
-        : "RED — Critical Risks Detected";
+    : incomplete
+      ? "NOT VERIFIED — Incomplete check coverage"
+      : scorecard.status === "green"
+        ? "GREEN — Healthy and Ready to Ship"
+        : scorecard.status === "yellow"
+          ? "YELLOW — Working, Non-Blocking Quality Debt Detected"
+          : "RED — Critical Risks Detected";
 
   const repairCards: StudioRepairCard[] = scorecard.repairQueue.map((f) => ({
     id: f.id,
@@ -208,24 +248,45 @@ export function buildStudioViewModel(
     repairHint: f.repairHint,
     location: f.evidence.file
       ? `${f.evidence.file}${f.evidence.line ? `:${f.evidence.line}` : ""}`
-      : (f.evidence.url ?? "project"),
+      : (f.evidence.url ?? null),
     autoFixable: f.autoFixable,
   }));
+  const historyPoints: StudioHistoryPoint[] = history
+    .slice(-STUDIO_HISTORY_LIMIT)
+    .map((h) => ({
+      timestamp: h.timestamp,
+      score: h.overallScore,
+      status: h.status,
+      executedCollectors: h.coverage
+        ? h.coverage.collectors.filter((entry) => entry.status === "passed")
+            .length
+        : null,
+      coverage: h.coverage?.status ?? "unknown",
+    }));
 
   return {
     status: scorecard.status,
     blocked: scorecard.blocked,
     canPublish,
     overallScore: scorecard.overallScore,
+    incomplete,
+    unavailableChecks:
+      coverage?.collectors.filter((entry) => entry.status === "unavailable") ??
+      [],
+    notApplicablePillars: PILLARS.filter(
+      (pillar) =>
+        scorecard.pillarScores[pillar].status === "not_applicable" ||
+        scorecard.pillarScores[pillar].status === "skipped",
+    ),
     verdictTr,
     verdictEn,
     gauges,
     radarSvg: renderStudioRadarSvg(scorecard),
+    radarSvgTr: renderStudioRadarSvg(scorecard, "tr"),
     repairCards,
-    historyPoints: history.slice(-12).map((h) => ({
-      timestamp: h.timestamp,
-      score: h.overallScore,
-      status: h.status,
-    })),
+    historyPoints,
+    trendSvg: renderPriTrend(historyPoints, "en"),
+    trendSvgTr: renderPriTrend(historyPoints, "tr"),
+    runDelta: calculateRunDelta(scorecard, history),
   };
 }

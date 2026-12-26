@@ -225,6 +225,7 @@ export async function executeMcpTool(
             status: result.scorecard.status,
             blocked: result.scorecard.blocked,
             overallScore: result.scorecard.overallScore,
+            coverage: result.scorecard.coverage,
             executedCollectors: result.executedCollectors,
             skippedCollectors: result.skippedCollectors,
             pillarScores: result.scorecard.pillarScores,
@@ -345,13 +346,16 @@ export async function executeMcpTool(
           status: item.status,
           blocked: item.blocked,
           overallScore: item.overallScore,
+          coverageStatus: item.coverage?.status,
           findingCount: item.findings.length,
         }));
 
-        const previous =
-          history.length >= 2 ? history[history.length - 2] : undefined;
+        const previous = history
+          .slice(0, -1)
+          .reverse()
+          .find((item) => item.coverage?.status !== "incomplete");
         const priDelta =
-          previous !== undefined
+          latest.coverage?.status !== "incomplete" && previous !== undefined
             ? Math.round((latest.overallScore - previous.overallScore) * 100) /
               100
             : 0;
@@ -363,6 +367,7 @@ export async function executeMcpTool(
             status: latest.status,
             blocked: latest.blocked,
             overallScore: latest.overallScore,
+            coverage: latest.coverage,
             priDelta,
             profile: latest.profile,
             mode: latest.mode,

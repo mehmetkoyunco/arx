@@ -1,6 +1,9 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PackageManager } from "@arx-hq/contracts";
+import {
+  CollectorUnavailableError,
+  type PackageManager,
+} from "@arx-hq/contracts";
 import { execa } from "execa";
 import { pathExists } from "./files.js";
 
@@ -16,6 +19,43 @@ export interface RunCommandOptions {
   readonly cwd: string;
   readonly timeoutMs?: number;
   readonly env?: Record<string, string | undefined>;
+}
+
+export function requireCommandPrerequisites(
+  result: CommandResult,
+  command: string,
+): void {
+  const tool = path.basename(command);
+  if (result.timedOut) {
+    throw new CollectorUnavailableError(
+      `${tool} timed out. Run it directly to diagnose the timeout.`,
+    );
+  }
+  if (result.exitCode === 0) return;
+
+  const output = `${result.stdout}\n${result.stderr}`;
+  const shellMissing =
+    /^(?:(?:[^\r\n]*\b(?:sh|bash|zsh):\s*(?:\d+:\s*|line \d+:\s*)?[^\s:]+: (?:command )?not found|[^\s:]+: command not found|(?:bash|zsh): command not found: \S+|'[^']+' is not recognized as an internal or external command))/im;
+  const spawnMissing = /\bspawn\s+[^\r\n]+\s+ENOENT\b/i;
+  const runnerMissing =
+    /^(?:Error|Error \[ERR_MODULE_NOT_FOUND\]): Cannot find (?:module|package) ['"][^'"]*[\\/]node_modules[\\/][^'"]*['"]/im;
+  const runnerDependencyMissing =
+    /^(?:Error|Error \[ERR_MODULE_NOT_FOUND\]): Cannot find (?:module|package) ['"](?!\.{1,2}[\\/])[^'"]+['"][^\r\n]*(?: import(?:ed)? from [^\r\n]*[\\/]node_modules[\\/]|\r?\nRequire stack:\r?\n- [^\r\n]*[\\/]node_modules[\\/])/im;
+  const tsDependencyMissing =
+    /\bTS6053: File ['"](?:@[\w.-]+\/|[^'"]*[\\/]node_modules[\\/])[^'"]*['"] not found\./i;
+  if (
+    result.notFound ||
+    result.exitCode === 127 ||
+    shellMissing.test(output) ||
+    spawnMissing.test(output) ||
+    runnerMissing.test(output) ||
+    runnerDependencyMissing.test(output) ||
+    (tool.replace(/\.cmd$/i, "") === "tsc" && tsDependencyMissing.test(output))
+  ) {
+    throw new CollectorUnavailableError(
+      `${tool}: Tool or dependencies not installed. Install project dependencies with the project's package manager and ensure the tool is available, then retry.`,
+    );
+  }
 }
 
 const COLLECTOR_PACKAGE_DIR = path.resolve(

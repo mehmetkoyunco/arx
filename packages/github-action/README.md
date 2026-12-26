@@ -21,6 +21,10 @@ GitHub Actions PR quality gate (`action.yml`) with idempotent Traffic Light PR c
 import { runGithubAction, runGithubActionFromEnv } from "@arx-hq/github-action";
 ```
 
+Run these entry points in a dedicated Action process. They remove the ambient
+GitHub comment token variables before loading project configuration or running
+collectors; only the PR comment request receives the captured token.
+
 ## License
 
 MIT © Arx Contributors

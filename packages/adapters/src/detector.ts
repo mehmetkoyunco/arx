@@ -105,6 +105,9 @@ export async function detectEnvironment(
     hasClaudeMd,
     hasCursorDir,
     hasCodexDir,
+    hasPyproject,
+    hasRequirements,
+    hasSetupPy,
   ] = await Promise.all([
     detectPackageManager(absRoot, pkg),
     exists(path.join(absRoot, ".git")),
@@ -121,6 +124,9 @@ export async function detectEnvironment(
     exists(path.join(absRoot, "CLAUDE.md")),
     exists(path.join(absRoot, ".cursor")),
     exists(path.join(absRoot, ".codex")),
+    exists(path.join(absRoot, "pyproject.toml")),
+    exists(path.join(absRoot, "requirements.txt")),
+    exists(path.join(absRoot, "setup.py")),
   ]);
 
   const hasTypeScript = hasTsConfig || allDeps.has("typescript");
@@ -131,6 +137,9 @@ export async function detectEnvironment(
   const stacks: string[] = [];
   if (hasTypeScript || pkg !== null) {
     stacks.push("ts-node");
+  }
+  if (hasPyproject || hasRequirements || hasSetupPy) {
+    stacks.push("python");
   }
   if (allDeps.has("next") || hasNextConfig) {
     stacks.push("nextjs");

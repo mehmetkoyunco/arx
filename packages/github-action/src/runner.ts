@@ -39,6 +39,12 @@ export interface GithubActionResult {
 export async function runGithubAction(
   options: RunGithubActionOptions,
 ): Promise<GithubActionResult> {
+  for (const key of Object.keys(process.env)) {
+    if (/^(?:INPUT[_-])?GITHUB[_-]TOKEN$/i.test(key)) {
+      delete process.env[key];
+    }
+  }
+
   const env = await detectEnvironment(options.rootDir);
   const config = await loadArxConfig(options.rootDir, {
     ...(options.profile ? { profile: options.profile } : {}),
